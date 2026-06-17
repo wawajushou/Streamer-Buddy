@@ -1,0 +1,44 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/trends/trends",
+    "pages/library/library",
+    "pages/songList/songList",
+    "pages/historyPlaylist/historyPlaylist",
+    "pages/playlistRules/playlistRules"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#f5f5f7",
+    "navigationBarTitleText": "工作小管家",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f5f7"
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "tabBar": {
+    "color": "#86868b",
+    "selectedColor": "#1d1d1f",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "今日看板",
+        "iconPath": "images/tab_home.png",
+        "selectedIconPath": "images/tab_home_sel.png"
+      },
+      {
+        "pagePath": "pages/trends/trends",
+        "text": "榜单速递",
+        "iconPath": "images/tab_chart.png",
+        "selectedIconPath": "images/tab_chart_sel.png"
+      },
+      {
+        "pagePath": "pages/library/library",
+        "text": "我的曲库",
+        "iconPath": "images/tab_music.png",
+        "selectedIconPath": "images/tab_music_sel.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json"
+}
