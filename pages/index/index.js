@@ -3,6 +3,8 @@
 Page({
   data: {
     statusBarHeight: 0,  // 状态栏高度
+    greeting: "",         // 问候语
+    weekday: "",          // 星期几
     playlistDate: "",
     nextUpdateTime: "18:05",
     updateTime: "",
@@ -39,9 +41,36 @@ Page({
     const sysInfo = wx.getSystemInfoSync();
     this.setData({ statusBarHeight: sysInfo.statusBarHeight });
     
+    this.initGreeting();
     this.initDates();
     this.fetchWeather();
     this.fetchPlaylist();
+  },
+
+  // 初始化问候语和星期
+  initGreeting: function () {
+    const now = new Date();
+    const hour = now.getHours();
+    let greeting = '';
+    
+    if (hour < 6) {
+      greeting = '夜深了';
+    } else if (hour < 9) {
+      greeting = '早上好';
+    } else if (hour < 12) {
+      greeting = '上午好';
+    } else if (hour < 14) {
+      greeting = '中午好';
+    } else if (hour < 18) {
+      greeting = '下午好';
+    } else {
+      greeting = '晚上好';
+    }
+
+    const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    const weekday = weekdays[now.getDay()];
+
+    this.setData({ greeting, weekday });
   },
 
   // 初始化日期 - 根据18:05规则计算显示日期

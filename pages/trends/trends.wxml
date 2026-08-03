@@ -1,84 +1,64 @@
-<view class="container">
-  <!-- 来源标识 -->
+<view class="trends-page">
+  <view class="trends-title-area">
+    <text class="trends-title">榜单速递</text>
+    <text class="trends-subtitle">实时数据来自酷狗音乐</text>
+  </view>
+  
   <view class="source-badge">
-    <view class="source-content">
-      <view class="source-logo-box">
-        <text class="logo-icon">🎵</text>
-      </view>
-      <view class="source-info">
-        <text class="source-text">实时数据来自</text>
-        <text class="source-name">酷狗音乐 · 排行榜</text>
-      </view>
+    <view class="source-icon">
+      <text class="source-icon-text">K</text>
     </view>
-    <view class="source-meta">
-      <view class="update-time-info" wx:if="{{updateTime}}">
-        <text class="update-time-label">更新于</text>
-        <text class="update-time-value">{{updateTime}}</text>
-      </view>
-      <view class="next-update-info" wx:if="{{nextUpdateTime}}">
-        <text class="next-update-label">下次更新</text>
-        <text class="next-update-value">{{nextUpdateTime}}</text>
-      </view>
+    <view class="source-info">
+      <text class="source-label">实时数据来自</text>
+      <text class="source-name">酷狗音乐 排行榜</text>
     </view>
+    <text class="source-time" wx:if="{{updateTime}}">更新于 {{updateTime}}</text>
   </view>
 
-  <!-- 手动刷新按钮 -->
-  <view class="refresh-bar">
-    <view class="refresh-btn {{chartsRefreshing ? 'refreshing' : ''}}" bindtap="refreshCharts">
-      <text class="refresh-icon">🔄</text>
-      <text class="refresh-text">{{chartsRefreshing ? '更新中...' : '刷新榜单'}}</text>
-    </view>
+  <view class="refresh-bar" bindtap="refreshCharts" hover-class="active-scale">
+    <text class="refresh-text">{{chartsRefreshing ? '更新中...' : '刷新榜单'}}</text>
   </view>
 
-  <!-- 加载状态 -->
-  <view class="loading-box" wx:if="{{chartsLoading}}">
+  <view class="loading-area" wx:if="{{chartsLoading}}">
     <view class="loading-spinner"></view>
-    <text class="loading-text">正在获取榜单数据...</text>
+    <text class="loading-hint">正在获取榜单数据...</text>
   </view>
 
-  <!-- 榜单列表 -->
   <block wx:for="{{charts}}" wx:key="chartId">
-    <view class="card chart-card">
+    <view class="chart-card">
       <view class="chart-header">
-        <view class="chart-title">
+        <view class="chart-title-area">
           <text class="chart-icon">{{item.icon}}</text>
           <text class="chart-name">{{item.name}}</text>
         </view>
-        <view class="chart-meta">
-          <text class="chart-count">共{{item.totalCount}}首</text>
-        </view>
+        <text class="chart-count">共{{item.totalCount}}首</text>
       </view>
-      
-      <!-- 歌曲列表：默认3首，展开后全部显示 -->
-      <view class="song-list">
+      <view>
         <block wx:for="{{item.expanded ? item.songs : item.displaySongs}}" wx:for-index="songIdx" wx:for-item="song" wx:key="rank">
-          <view class="song-item">
-            <view class="song-rank {{song.rank <= 3 ? 'rank-top' : ''}}">
-              <text class="rank-num">{{song.rank}}</text>
+          <view class="song-row" hover-class="active-scale">
+            <view class="song-rank-box {{song.rank === 1 ? 'rank-1' : (song.rank === 2 ? 'rank-2' : (song.rank === 3 ? 'rank-3' : ''))}}">
+              <text class="song-rank-num">{{song.rank}}</text>
             </view>
-            <view class="song-info">
-              <text class="song-name">{{song.name}}</text>
+            <view class="song-detail">
+              <text class="song-title">{{song.name}}</text>
               <text class="song-artist">{{song.artist}}</text>
             </view>
           </view>
         </block>
       </view>
-      
-      <!-- 展开/收起按钮 -->
-      <view class="expand-btn" bindtap="toggleExpand" data-id="{{item.chartId}}" wx:if="{{item.totalCount > 3}}">
+      <view class="expand-bar" bindtap="toggleExpand" data-id="{{item.chartId}}" wx:if="{{item.totalCount > 3}}" hover-class="active-scale">
         <text class="expand-text">{{item.expanded ? '收起' : '展开全部 ' + item.totalCount + ' 首'}}</text>
-        <text class="expand-arrow">{{item.expanded ? '▲' : '▼'}}</text>
       </view>
     </view>
   </block>
-  
-  <!-- 空状态 -->
-  <view class="empty-box" wx:if="{{!chartsLoading && charts.length === 0}}">
-    <view class="empty-icon">📋</view>
+
+  <view class="empty-area" wx:if="{{!chartsLoading && charts.length === 0}}">
+    <text class="empty-icon">暂无</text>
     <text class="empty-title">今日榜单暂未更新</text>
     <text class="empty-desc">每日 12:00 和 18:00 自动更新</text>
-    <view class="empty-refresh-btn" bindtap="refreshCharts">
-      <text>🔄 立即刷新</text>
+    <view class="empty-btn" bindtap="refreshCharts" hover-class="active-scale">
+      <text class="empty-btn-text">立即刷新</text>
     </view>
   </view>
 </view>
+

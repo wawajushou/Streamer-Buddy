@@ -8,16 +8,18 @@
     "pages/playlistRules/playlistRules"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#f5f5f7",
+    "navigationBarBackgroundColor": "#FBFBFD",
     "navigationBarTitleText": "工作小管家",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f5f5f7"
+    "backgroundColor": "#FBFBFD",
+    "backgroundColorTop": "#FBFBFD",
+    "backgroundColorBottom": "#FBFBFD"
   },
   "lazyCodeLoading": "requiredComponents",
   "tabBar": {
-    "color": "#86868b",
-    "selectedColor": "#1d1d1f",
-    "backgroundColor": "#ffffff",
+    "color": "#8E8E93",
+    "selectedColor": "#007AFF",
+    "backgroundColor": "#FFFFFF",
     "borderStyle": "white",
     "list": [
       {
@@ -40,5 +42,6 @@
       }
     ]
   },
+  "usingComponents": {},
   "sitemapLocation": "sitemap.json"
 }

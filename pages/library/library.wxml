@@ -1,37 +1,50 @@
-<view class="container">
-  <!-- 曲库歌曲卡片 -->
-  <view class="card entry-card" bindtap="goToSongList">
-    <view class="card-content">
-      <view class="card-icon">📁</view>
-      <view class="card-info">
-        <text class="card-title">曲库歌曲</text>
-        <text class="card-desc">共 {{songCount}} 首歌曲</text>
-      </view>
-      <view class="card-arrow">›</view>
+<view class="lib-page">
+  <view class="lib-header">
+    <text class="lib-title">我的曲库</text>
+    <text class="lib-subtitle">管理你的音乐资源</text>
+  </view>
+  
+  <view class="hero-section">
+    <text class="hero-num">{{songCount}}</text>
+    <text class="hero-label">首歌曲</text>
+  </view>
+  
+  <view class="quick-row">
+    <view class="quick-btn" bindtap="goToSongList" data-action="add" hover-class="active-scale">
+      <view class="quick-icon icon-add"></view>
+      <text class="quick-label">添加歌曲</text>
+    </view>
+    <view class="quick-btn" bindtap="goToHistoryPlaylist" hover-class="active-scale">
+      <view class="quick-icon icon-history"></view>
+      <text class="quick-label">历史歌单</text>
     </view>
   </view>
-
-  <!-- 历史歌单记录卡片 -->
-  <view class="card entry-card" bindtap="goToHistoryPlaylist">
-    <view class="card-content">
-      <view class="card-icon">📋</view>
-      <view class="card-info">
-        <text class="card-title">历史歌单记录</text>
-        <text class="card-desc">已生成 {{playlistCount}} 份歌单</text>
+  
+  <view>
+    <text class="manage-label">管理</text>
+    <view class="manage-list">
+      <view class="manage-row" bindtap="goToSongList" hover-class="active-scale">
+        <view class="manage-row-left">
+          <view class="manage-icon icon-music-list"></view>
+          <text class="manage-text">曲库歌曲</text>
+        </view>
+        <view class="manage-arrow"></view>
       </view>
-      <view class="card-arrow">›</view>
-    </view>
-  </view>
-
-  <!-- 每日歌单生成规则卡片 -->
-  <view class="card entry-card" bindtap="goToPlaylistRules">
-    <view class="card-content">
-      <view class="card-icon">📝</view>
-      <view class="card-info">
-        <text class="card-title">每日歌单生成规则</text>
-        <text class="card-desc">了解歌单生成逻辑</text>
+      <view class="manage-row" bindtap="goToHistoryPlaylist" hover-class="active-scale">
+        <view class="manage-row-left">
+          <view class="manage-icon icon-history-list"></view>
+          <text class="manage-text">历史歌单记录</text>
+        </view>
+        <view class="manage-arrow"></view>
       </view>
-      <view class="card-arrow">›</view>
+      <view class="manage-row" bindtap="goToPlaylistRules" hover-class="active-scale">
+        <view class="manage-row-left">
+          <view class="manage-icon icon-settings-list"></view>
+          <text class="manage-text">每日歌单生成规则</text>
+        </view>
+        <view class="manage-arrow"></view>
+      </view>
     </view>
   </view>
 </view>
+

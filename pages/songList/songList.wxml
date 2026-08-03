@@ -1,134 +1,106 @@
-<view class="container">
-  <!-- 页面标题 -->
-  <view class="page-header">
-    <view class="header-left">
-      <text class="page-title">曲库歌曲</text>
-      <text class="page-subtitle">共 {{allSongs.length}} 首</text>
+<view class="songlist-page">
+  <view class="songlist-search">
+    <view class="songlist-search-bar">
+      <text class="songlist-search-icon">S</text>
+      <input class="songlist-search-input" placeholder="搜索歌曲" placeholder-style="color:#8E8E93;" value="{{searchKeyword}}" bindinput="onSearchInput" bindfocus="onSearchFocus" bindblur="onSearchBlur" />
+      <text class="songlist-search-clear" wx:if="{{searchKeyword}}" bindtap="clearSearch">X</text>
+    </view>
+    <view class="songlist-add-btn" bindtap="showAdd">
+      <text class="songlist-add-text">+</text>
     </view>
   </view>
-
-  <!-- 搜索框 + 添加按钮 -->
-  <view class="toolbar">
-    <view class="search-box">
-      <text class="search-icon">🔍</text>
-      <input class="search-input" placeholder="搜索歌曲..." value="{{searchKeyword}}" bindinput="onSearchInput" />
-      <text class="search-clear" wx:if="{{searchKeyword}}" bindtap="clearSearch">✕</text>
-    </view>
-    <view class="add-btn" bindtap="showAdd">
-      <text class="add-icon">+</text>
-      <text class="add-text">添加</text>
-    </view>
+  <view class="songlist-title-row">
+    <text class="songlist-title">曲库歌曲</text>
+    <text class="songlist-count">{{allSongs.length}} 首</text>
   </view>
-
-  <!-- 视图切换 Tab -->
-  <view class="tab-bar">
+  <view class="songlist-tabs">
     <block wx:for="{{tabs}}" wx:key="key">
-      <view class="tab-item {{viewMode === item.key ? 'active' : ''}}" bindtap="switchTab" data-mode="{{item.key}}">
+      <view class="songlist-tab {{viewMode === item.key ? 'songlist-tab-active' : ''}}" bindtap="switchTab" data-mode="{{item.key}}">
         <text>{{item.label}}</text>
       </view>
     </block>
   </view>
-
-  <!-- 加载状态 -->
-  <view class="loading-box" wx:if="{{loading}}">
+  <view class="songlist-loading" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
-    <text class="loading-text">加载中...</text>
+    <text class="songlist-loading-text">加载中...</text>
   </view>
-
-  <!-- 默认视图：平铺列表 -->
-  <view class="song-list" wx:if="{{!loading && viewMode === 'default'}}">
-    <block wx:for="{{displaySongs}}" wx:key="_id">
-      <view class="song-item" bindtap="showEdit" data-song="{{item}}">
-        <view class="song-info">
-          <text class="song-name">{{item.song_name}}</text>
-          <view class="song-tags">
-            <text class="tag vibe-tag" wx:if="{{item.vibe}}">{{item.vibe}}</text>
-            <text class="tag stage-tag" wx:if="{{item.broadcast_stage}}">{{item.broadcast_stage}}</text>
+  <view wx:if="{{!loading && viewMode === 'default'}}">
+    <view class="songlist-list">
+      <block wx:for="{{displaySongs}}" wx:key="_id">
+        <view class="songlist-row" bindtap="showEdit" data-song="{{item}}">
+          <view class="songlist-row-info">
+            <text class="songlist-row-name">{{item.song_name}}</text>
+            <view class="songlist-row-tags" wx:if="{{item.vibe || item.broadcast_stage}}">
+              <text class="songlist-row-tag" wx:if="{{item.vibe}}">{{item.vibe}}</text>
+              <text class="songlist-row-tag" wx:if="{{item.broadcast_stage}}">{{item.broadcast_stage}}</text>
+            </view>
           </view>
+              <text class="songlist-row-arrow">></text>
         </view>
-        <text class="song-arrow">›</text>
-      </view>
-    </block>
+      </block>
+    </view>
   </view>
-
-  <!-- 分类视图：分组列表 -->
-  <view class="grouped-list" wx:if="{{!loading && viewMode !== 'default'}}">
+  <view wx:if="{{!loading && viewMode !== 'default'}}">
     <block wx:for="{{groupedSongs}}" wx:key="name">
-      <view class="group">
-        <view class="group-header" bindtap="toggleGroup" data-name="{{item.name}}">
-          <text class="group-arrow">{{item.expanded ? '▼' : '▶'}}</text>
-          <text class="group-name">{{item.name}}</text>
-          <text class="group-count">{{item.songs.length}}首</text>
+      <view class="songlist-group">
+        <view class="songlist-group-header" bindtap="toggleGroup" data-name="{{item.name}}">
+          <text class="songlist-group-arrow">></text>
+          <text class="songlist-group-name">{{item.name}}</text>
+          <text class="songlist-group-count">{{item.songs.length}}</text>
         </view>
-        <view class="group-body" wx:if="{{item.expanded}}">
+        <view class="songlist-group-body" wx:if="{{item.expanded}}">
           <block wx:for="{{item.songs}}" wx:for-item="song" wx:key="_id">
-            <view class="song-item" bindtap="showEdit" data-song="{{song}}">
-              <view class="song-info">
-                <text class="song-name">{{song.song_name}}</text>
+            <view class="songlist-group-row" bindtap="showEdit" data-song="{{song}}">
+              <view class="songlist-row-info">
+                <text class="songlist-row-name">{{song.song_name}}</text>
               </view>
-              <text class="song-arrow">›</text>
+          <text class="songlist-row-arrow">></text>
             </view>
           </block>
         </view>
       </view>
     </block>
   </view>
-
-  <!-- 空状态 -->
-  <view class="empty-box" wx:if="{{!loading && displaySongs.length === 0 && groupedSongs.length === 0}}">
-    <text class="empty-text" wx:if="{{searchKeyword}}">未找到匹配的歌曲</text>
-    <text class="empty-text" wx:else>曲库暂无歌曲</text>
+  <view class="songlist-empty" wx:if="{{!loading && displaySongs.length === 0 && groupedSongs.length === 0}}">
+    <text class="songlist-empty-icon">无</text>
+    <text class="songlist-empty-text" wx:if="{{searchKeyword}}">未找到匹配的歌曲</text>
+    <text class="songlist-empty-text" wx:else>曲库暂无歌曲</text>
+    <view class="songlist-empty-btn" wx:if="{{!searchKeyword}}" bindtap="showAdd">
+      <text class="songlist-empty-btn-text">添加第一首歌曲</text>
+    </view>
   </view>
-
-  <!-- ==================== 编辑/添加弹窗 ==================== -->
   <view class="modal-mask" wx:if="{{showEditModal}}" bindtap="hideEdit">
-    <view class="modal-content" catchtap="stopPropagation">
-      <view class="modal-header">
-        <text class="modal-title">{{editSong ? '编辑歌曲' : '添加歌曲'}}</text>
-        <text class="modal-close" bindtap="hideEdit">✕</text>
-      </view>
-
-      <view class="form-group">
-        <text class="form-label">歌曲名称</text>
-        <view class="input-wrapper">
-          <input class="form-input" placeholder="输入歌曲名称" value="{{formName}}" bindinput="onFormNameInput" />
+    <view class="modal-body" catchtap="stopPropagation">
+      <view class="modal-indicator"></view>
+      <text class="modal-title">{{editSong ? '编辑歌曲' : '添加歌曲'}}</text>
+      <view class="modal-field">
+        <text class="modal-label">歌曲名称</text>
+        <view class="modal-input-wrap">
+          <input class="modal-input" placeholder="输入歌曲名称" value="{{formName}}" bindinput="onFormNameInput" />
         </view>
-        <text class="form-error" wx:if="{{nameExists}}">⚠️ 歌曲已存在</text>
+        <text class="modal-error" wx:if="{{nameExists}}">歌曲已存在</text>
       </view>
-
-      <view class="form-group">
-        <text class="form-label">风格</text>
-        <view class="form-options">
+      <view class="modal-field">
+        <text class="modal-label">风格</text>
+        <view class="modal-options">
           <block wx:for="{{vibeOptions}}" wx:key="*this">
-            <view class="option-item {{formVibe === item ? 'selected' : ''}}" bindtap="onFormVibeChange" data-value="{{item}}">
-              {{item}}
-            </view>
+            <view class="modal-pill {{formVibe === item ? 'modal-pill-active' : ''}}" bindtap="onFormVibeChange" data-value="{{item}}">{{item}}</view>
           </block>
         </view>
       </view>
-
-      <view class="form-group">
-        <text class="form-label">直播阶段</text>
-        <view class="form-options">
+      <view class="modal-field">
+        <text class="modal-label">直播阶段</text>
+        <view class="modal-options">
           <block wx:for="{{stageOptions}}" wx:key="*this">
-            <view class="option-item {{formStage === item ? 'selected' : ''}}" bindtap="onFormStageChange" data-value="{{item}}">
-              {{item}}
-            </view>
+            <view class="modal-pill {{formStage === item ? 'modal-pill-active' : ''}}" bindtap="onFormStageChange" data-value="{{item}}">{{item}}</view>
           </block>
         </view>
       </view>
-
-      <view class="modal-footer">
-        <view class="submit-btn {{(!formName.trim() || nameExists) ? 'disabled' : ''}}" bindtap="confirmSubmit">
-          {{editSong ? '保存修改' : '确认添加'}}
-        </view>
-
-        <view class="delete-area" wx:if="{{editSong}}">
-          <view class="delete-song-btn" bindtap="deleteSong">
-            <text class="delete-icon">🗑</text>
-            <text class="delete-text">删除歌曲</text>
-          </view>
-        </view>
+      <view class="modal-submit {{(!formName.trim() || nameExists) ? 'modal-submit-disabled' : ''}}" bindtap="confirmSubmit">
+        <text>{{editSong ? '保存修改' : '确认添加'}}</text>
+      </view>
+      <view class="modal-delete" wx:if="{{editSong}}" bindtap="deleteSong">
+        <text class="modal-delete-text">删除歌曲</text>
       </view>
     </view>
   </view>

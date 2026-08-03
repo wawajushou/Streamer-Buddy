@@ -2,11 +2,12 @@
 node_modules/
 .opencode/node_modules/
 
-# OpenCode local config
+# OpenCode & Agent local config
 .opencode/package.json
 .opencode/package-lock.json
 .opencode/bun.lock
 .opencode/.gitignore
+.gemini/
 
 # WeChat Mini Program private config
 project.private.config.json
