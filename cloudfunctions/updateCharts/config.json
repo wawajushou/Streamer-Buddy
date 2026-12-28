@@ -1,9 +1,0 @@
-{
-  "triggers": [
-    {
-      "name": "dailyUpdate",
-      "type": "timer",
-      "config": "0 0 4,10 * * * *"
-    }
-  ]
-}

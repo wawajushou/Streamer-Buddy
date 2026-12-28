@@ -1,0 +1,200 @@
+<view class="tech-page">
+  <!-- 自定义顶部导航 -->
+  <view class="custom-nav" style="padding-top: {{navMetrics.statusBarHeight}}px;">
+    <view class="custom-nav-bar" style="height: {{navMetrics.navContentHeight}}px; padding-right: {{navMetrics.menuRightGap}}px;">
+      <view class="nav-back-btn tappable" hover-class="press-soft" bindtap="goBack">
+        <view class="nav-back-icon"></view>
+      </view>
+      <text class="nav-center-title">设备急救室</text>
+    </view>
+  </view>
+  <view style="height: {{navMetrics.navTotalHeight}}px;"></view>
+
+  <!-- 顶部轻工具栏：我的设备档案 / 历史记录 / 新排查 -->
+  <view class="tech-toolbar">
+    <view class="tool-pill tappable" hover-class="press-soft" bindtap="openDeviceSheet">
+      <view class="tool-icon icon-cpu"></view>
+      <text>我的设备档案</text>
+      <view class="tool-dot" wx:if="{{hasDeviceProfile}}"></view>
+    </view>
+    <view class="tool-right">
+      <view class="tool-pill tappable" hover-class="press-soft" bindtap="openHistorySheet">
+        <view class="tool-icon icon-clock"></view>
+        <text>记录</text>
+      </view>
+      <view class="tool-pill pill-new tappable" hover-class="press-soft" wx:if="{{messages.length > 0}}" bindtap="startNewSession">
+        <text>+ 新问题</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 聊天滚动区 -->
+  <scroll-view
+    class="chat-scroll"
+    scroll-y
+    scroll-into-view="{{scrollToId}}"
+    scroll-with-animation
+  >
+    <!-- 空会话欢迎卡片 + 常见故障快捷胶囊 -->
+    <view class="tech-welcome fade-up" wx:if="{{messages.length === 0}}">
+      <view class="welcome-card">
+        <view class="welcome-badge">
+          <view class="icon-wrench-lg"></view>
+        </view>
+        <text class="welcome-title">别慌，一步步带你搞定</text>
+        <text class="welcome-desc">不用记专业术语，遇到电脑、声卡、户外电源或移动网络出状况，直接拍张照发给我，或者点下面常见情况开始排查。</text>
+
+        <view class="device-tip-bar tappable" hover-class="press-soft" bindtap="openDeviceSheet">
+          <text class="device-tip-text" wx:if="{{hasDeviceProfile}}">已关联你的设备档案 · 提问自动带入型号</text>
+          <text class="device-tip-text muted" wx:else>点这里填一次你的声卡/电脑/网络型号，排查更精准 →</text>
+        </view>
+      </view>
+
+      <text class="fault-label">常见小状况 · 点一下直接问</text>
+      <view class="fault-grid">
+        <view
+          class="fault-pill tappable"
+          hover-class="press-soft"
+          wx:for="{{quickFaults}}"
+          wx:key="label"
+          data-prompt="{{item.prompt}}"
+          bindtap="tapQuickFault"
+        >
+          <text class="fault-pill-text">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 对话消息列表 -->
+    <view class="msg-list" wx:if="{{messages.length > 0}}">
+      <block wx:for="{{messages}}" wx:key="id">
+        <view class="msg-row {{item.role === 'user' ? 'row-user' : 'row-ai'}}" id="msg-{{item.id}}">
+          <view class="msg-bubble {{item.role === 'user' ? 'bubble-user' : 'bubble-ai'}}">
+            <image
+              wx:if="{{item.imageUrl}}"
+              class="msg-photo"
+              src="{{item.imageUrl}}"
+              mode="widthFix"
+              data-url="{{item.imageUrl}}"
+              bindtap="previewPhoto"
+            />
+            <text class="msg-text" user-select wx:if="{{item.content}}">{{item.content}}</text>
+          </view>
+        </view>
+      </block>
+
+      <!-- AI 思考态 -->
+      <view class="msg-row row-ai" wx:if="{{sending}}" id="msg-loading">
+        <view class="msg-bubble bubble-ai thinking-bubble">
+          <view class="soft-spinner"></view>
+          <text class="thinking-text">{{uploadingPhoto ? '正在看你拍的图...' : '正在帮你找最简单的排查步骤...'}}</text>
+        </view>
+      </view>
+    </view>
+    <view id="msg-bottom" style="height: 40rpx;"></view>
+  </scroll-view>
+
+  <!-- 底部输入与拍照栏 -->
+  <view class="input-dock">
+    <!-- 待发照片预览条 -->
+    <view class="pending-photo-bar" wx:if="{{pendingImagePath}}">
+      <view class="pending-thumb-wrap">
+        <image class="pending-thumb" src="{{pendingImagePath}}" mode="aspectFill" />
+        <view class="pending-remove" bindtap="clearPendingImage">×</view>
+      </view>
+      <text class="pending-hint">已选好照片，可补充一句话或直接发送</text>
+    </view>
+
+    <view class="input-bar-row">
+      <view class="photo-btn tappable" hover-class="press-soft" bindtap="choosePhoto">
+        <view class="icon-camera"></view>
+      </view>
+      <input
+        class="chat-input"
+        placeholder="说说哪里出状况了，或直接拍张照..."
+        placeholder-style="color: #ABA097;"
+        value="{{inputText}}"
+        confirm-type="send"
+        bindinput="onInputChange"
+        bindconfirm="sendMessage"
+      />
+      <view class="send-btn tappable {{(inputText || pendingImagePath) && !sending ? 'active' : ''}}" hover-class="press-soft" bindtap="sendMessage">
+        <view class="icon-send"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 我的设备档案底部弹窗 ===== -->
+  <view class="sheet-mask" wx:if="{{showDeviceSheet}}" bindtap="closeDeviceSheet">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-header">
+        <text class="sheet-title">我的设备档案</text>
+        <text class="sheet-close" bindtap="closeDeviceSheet">关闭</text>
+      </view>
+      <text class="sheet-sub-hint">填一次就存在云端，以后提问自动告诉助手你用的哪套设备，不用每次重复说明。</text>
+
+      <scroll-view class="device-form-scroll" scroll-y>
+        <view class="form-group">
+          <text class="form-label">电脑型号与系统</text>
+          <input class="form-input" placeholder="如：联想小新 Win11 / MacBook" placeholder-style="color:#BDB3A9;" value="{{deviceForm.computer}}" data-field="computer" bindinput="onDeviceFieldInput" />
+        </view>
+        <view class="form-group">
+          <text class="form-label">声卡型号</text>
+          <input class="form-input" placeholder="如：艾肯 / 雅马哈 / 森然" placeholder-style="color:#BDB3A9;" value="{{deviceForm.soundCard}}" data-field="soundCard" bindinput="onDeviceFieldInput" />
+        </view>
+        <view class="form-group">
+          <text class="form-label">麦克风型号</text>
+          <input class="form-input" placeholder="如：铁三角 / 舒尔动圈麦" placeholder-style="color:#BDB3A9;" value="{{deviceForm.microphone}}" data-field="microphone" bindinput="onDeviceFieldInput" />
+        </view>
+        <view class="form-group">
+          <text class="form-label">宿主 / 直播软件</text>
+          <input class="form-input" placeholder="如：Studio One / 抖音直播伴侣" placeholder-style="color:#BDB3A9;" value="{{deviceForm.software}}" data-field="software" bindinput="onDeviceFieldInput" />
+        </view>
+        <view class="form-group">
+          <text class="form-label">户外电源型号</text>
+          <input class="form-input" placeholder="如：正浩 / 电小二 1度电" placeholder-style="color:#BDB3A9;" value="{{deviceForm.powerStation}}" data-field="powerStation" bindinput="onDeviceFieldInput" />
+        </view>
+        <view class="form-group">
+          <text class="form-label">户外移动网络</text>
+          <input class="form-input" placeholder="如：中兴随身WiFi / 电信5G手机热点" placeholder-style="color:#BDB3A9;" value="{{deviceForm.mobileNet}}" data-field="mobileNet" bindinput="onDeviceFieldInput" />
+        </view>
+      </scroll-view>
+
+      <view class="sheet-primary-btn tappable" hover-class="press-scale" bindtap="saveDeviceProfile">
+        <text>{{savingDevice ? '保存中...' : '保存设备档案'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 历史排查记录弹窗 ===== -->
+  <view class="sheet-mask" wx:if="{{showHistorySheet}}" bindtap="closeHistorySheet">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-header">
+        <text class="sheet-title">历史排查记录</text>
+        <text class="sheet-close" bindtap="closeHistorySheet">关闭</text>
+      </view>
+
+      <scroll-view class="history-scroll" scroll-y>
+        <view class="history-empty" wx:if="{{sessions.length === 0}}">
+          <text>还没有排查记录，遇到问题随时来问我～</text>
+        </view>
+        <view
+          class="history-item tappable"
+          hover-class="press-soft"
+          wx:for="{{sessions}}"
+          wx:key="_id"
+          data-session="{{item}}"
+          bindtap="loadSession"
+        >
+          <view class="history-item-main">
+            <text class="history-item-title">{{item.title}}</text>
+            <text class="history-item-meta">{{item.timeText}} · {{item.messages.length}} 条对话</text>
+          </view>
+          <view class="history-arrow"></view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

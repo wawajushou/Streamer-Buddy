@@ -1,0 +1,9 @@
+{
+  "name": "aiAssistant",
+  "version": "2.1.0",
+  "description": "DeepSeek 多模态统一 AI 代理云函数（零外部HTTP依赖）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

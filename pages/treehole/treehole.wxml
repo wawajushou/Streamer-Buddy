@@ -1,0 +1,131 @@
+<view class="hole-page">
+  <!-- 柔和暮色光晕背景 -->
+  <view class="hole-ambient-glow glow-{{currentPersona.key}}"></view>
+
+  <!-- 静谧暗调自定义导航 -->
+  <view class="hole-nav" style="padding-top: {{navMetrics.statusBarHeight}}px;">
+    <view class="hole-nav-bar" style="height: {{navMetrics.navContentHeight}}px; padding-right: {{navMetrics.menuRightGap}}px;">
+      <view class="hole-back-btn tappable" hover-class="press-soft" bindtap="goBack">
+        <view class="hole-back-icon"></view>
+      </view>
+      <text class="hole-nav-title">专属树洞</text>
+    </view>
+  </view>
+  <view style="height: {{navMetrics.navTotalHeight}}px;"></view>
+
+  <!-- 顶部人设切换 + 记忆 & 清空烦恼入口 -->
+  <view class="hole-top-controls">
+    <view class="persona-tabs">
+      <view
+        class="persona-tab tappable {{personaKey === item.key ? 'active' : ''}}"
+        hover-class="press-soft"
+        wx:for="{{personas}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="switchPersona"
+      >
+        <text>{{item.name}}</text>
+      </view>
+    </view>
+
+    <view class="hole-actions">
+      <view class="hole-action-btn tappable" hover-class="press-soft" bindtap="openMemorySheet">
+        <view class="hole-icon icon-book"></view>
+        <text>记忆</text>
+        <text class="mem-count" wx:if="{{memories.length > 0}}">({{memories.length}})</text>
+      </view>
+      <view class="hole-action-btn tappable" hover-class="press-soft" wx:if="{{messages.length > 0}}" bindtap="confirmClearSession">
+        <view class="hole-icon icon-feather-clear"></view>
+        <text>清空烦恼</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 对话进行中时的顶部轻陪伴小人栏 -->
+  <view class="compact-companion fade-up" wx:if="{{messages.length > 0}}">
+    <view class="compact-avatar-wrap">
+      <image class="compact-avatar" src="{{currentPersona.spriteUrl}}" mode="aspectFit" />
+    </view>
+    <view class="compact-meta">
+      <text class="compact-name">{{currentPersona.name}}模式 · 正在陪着你</text>
+      <text class="compact-desc">{{currentPersona.desc}}</text>
+    </view>
+  </view>
+
+  <!-- 聊天内容区 -->
+  <scroll-view class="hole-scroll" scroll-y scroll-into-view="{{scrollToId}}" scroll-with-animation>
+    <!-- 空会话：安静柔和的大号小人迎接态 -->
+    <view class="hole-empty-stage fade-up" wx:if="{{messages.length === 0}}">
+      <view class="hero-chibi-halo halo-{{currentPersona.key}}">
+        <image class="hero-chibi-img" src="{{currentPersona.spriteUrl}}" mode="aspectFit" />
+      </view>
+      <text class="hero-persona-title">{{currentPersona.name}}</text>
+      <text class="hero-greeting">{{currentPersona.greeting}}</text>
+      <view class="hero-memory-hint" wx:if="{{memories.length > 0}}">
+        <text>树洞还安静记着你的 {{memories.length}} 条心事小本本</text>
+      </view>
+    </view>
+
+    <!-- 消息气泡流 -->
+    <view class="hole-msg-list" wx:if="{{messages.length > 0}}">
+      <block wx:for="{{messages}}" wx:key="id">
+        <view class="hole-msg-row {{item.role === 'user' ? 'is-me' : 'is-hole'}}" id="hmsg-{{item.id}}">
+          <view class="hole-bubble {{item.role === 'user' ? 'bubble-me' : 'bubble-hole'}}">
+            <text class="hole-msg-text" user-select>{{item.content}}</text>
+          </view>
+        </view>
+      </block>
+
+      <view class="hole-msg-row is-hole" wx:if="{{sending}}">
+        <view class="hole-bubble bubble-hole typing-bubble">
+          <view class="dot-pulse d1"></view>
+          <view class="dot-pulse d2"></view>
+          <view class="dot-pulse d3"></view>
+        </view>
+      </view>
+    </view>
+    <view id="hole-bottom" style="height: 44rpx;"></view>
+  </scroll-view>
+
+  <!-- 底部安静输入栏 -->
+  <view class="hole-dock">
+    <view class="hole-input-wrap">
+      <input
+        class="hole-input"
+        placeholder="说点什么吧，这里只有我们..."
+        placeholder-style="color: rgba(242, 236, 228, 0.36);"
+        value="{{inputText}}"
+        confirm-type="send"
+        bindinput="onInputChange"
+        bindconfirm="sendMessage"
+      />
+      <view class="hole-send tappable {{inputText && !sending ? 'active' : ''}}" hover-class="press-soft" bindtap="sendMessage">
+        <view class="icon-send-hole"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 树洞长期记忆管理弹窗 ===== -->
+  <view class="sheet-mask" wx:if="{{showMemorySheet}}" bindtap="closeMemorySheet">
+    <view class="sheet-panel hole-sheet" catchtap="noop">
+      <view class="sheet-handle hole-handle"></view>
+      <view class="sheet-header">
+        <text class="sheet-title hole-sheet-title">树洞记忆小本本</text>
+        <text class="sheet-close hole-sheet-close" bindtap="closeMemorySheet">关闭</text>
+      </view>
+      <text class="hole-mem-tip">聊过的重要近况和情绪会被悄悄记在这里，下次你再来时不用从头讲起；不想要的记忆随时可以轻轻删掉。</text>
+
+      <scroll-view class="mem-scroll" scroll-y>
+        <view class="mem-empty" wx:if="{{memories.length === 0}}">
+          <text>小本本还是空的，多和我聊几句就会慢慢记住你的事啦</text>
+        </view>
+        <view class="mem-card" wx:for="{{memories}}" wx:key="_id">
+          <text class="mem-text">{{item.summary}}</text>
+          <view class="mem-del tappable" hover-class="press-soft" data-id="{{item._id}}" bindtap="deleteMemory">
+            <text>忘掉</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

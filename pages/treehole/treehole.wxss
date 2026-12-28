@@ -1,0 +1,418 @@
+/* ===== 专属树洞：安静柔和 · 暖暮静谧夜色风 ===== */
+
+page {
+  background-color: #1E1C26;
+}
+
+.hole-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #1E1C26 0%, #242130 55%, #1B1923 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 柔和环境光晕，随3种人设微妙变化 */
+.hole-ambient-glow {
+  position: absolute;
+  top: 120rpx;
+  left: 50%;
+  width: 560rpx;
+  height: 560rpx;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  filter: blur(90rpx);
+  opacity: 0.24;
+  pointer-events: none;
+  transition: background-color 0.5s ease;
+}
+.glow-gentle { background-color: #E8B49A; }
+.glow-vent { background-color: #D9897C; }
+.glow-calm { background-color: #8FB8A8; }
+
+/* 暗调自定义导航 */
+.hole-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background-color: rgba(30, 28, 38, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.hole-nav-bar {
+  display: flex;
+  align-items: center;
+  padding: 0 28rpx;
+}
+.hole-back-btn {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hole-back-icon {
+  width: 18rpx;
+  height: 18rpx;
+  border-left: 3.5rpx solid #F2ECE4;
+  border-bottom: 3.5rpx solid #F2ECE4;
+  transform: rotate(45deg);
+  margin-left: 6rpx;
+}
+.hole-nav-title {
+  margin-left: 20rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #F4EFE8;
+}
+
+/* 顶部人设分段控制 + 工具按钮 */
+.hole-top-controls {
+  position: relative;
+  z-index: 10;
+  padding: 14rpx 32rpx 16rpx;
+  flex-shrink: 0;
+}
+
+.persona-tabs {
+  display: flex;
+  background-color: rgba(255, 255, 255, 0.06);
+  border-radius: 100rpx;
+  padding: 6rpx;
+  margin-bottom: 16rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.06);
+}
+
+.persona-tab {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  border-radius: 100rpx;
+  font-size: 24rpx;
+  color: rgba(242, 236, 228, 0.56);
+  font-weight: 500;
+  transition: all 0.25s var(--ease-spring);
+}
+.persona-tab.active {
+  background-color: rgba(242, 236, 228, 0.14);
+  color: #F7F1E8;
+  font-weight: 600;
+}
+
+.hole-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.hole-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 10rpx 20rpx;
+  border-radius: 100rpx;
+  background-color: rgba(255, 255, 255, 0.06);
+  font-size: 22rpx;
+  color: rgba(242, 236, 228, 0.72);
+}
+.mem-count {
+  color: #E6B89C;
+}
+.hole-icon {
+  width: 22rpx;
+  height: 22rpx;
+  background-color: #E6B89C;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}
+.icon-book {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20'/%3E%3Cpath d='M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'/%3E%3C/svg%3E");
+}
+.icon-feather-clear {
+  background-color: rgba(242, 236, 228, 0.65);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/%3E%3C/svg%3E");
+}
+
+/* 对话态顶部迷你小人陪伴卡 */
+.compact-companion {
+  position: relative;
+  z-index: 10;
+  margin: 4rpx 32rpx 14rpx;
+  padding: 16rpx 22rpx;
+  border-radius: 26rpx;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1rpx solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  flex-shrink: 0;
+}
+.compact-avatar-wrap {
+  width: 82rpx;
+  height: 82rpx;
+  border-radius: 50%;
+  background-color: rgba(244, 238, 230, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.compact-avatar {
+  width: 78rpx;
+  height: 78rpx;
+}
+.compact-meta {
+  flex: 1;
+  min-width: 0;
+}
+.compact-name {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #F4EFE8;
+  margin-bottom: 2rpx;
+}
+.compact-desc {
+  display: block;
+  font-size: 21rpx;
+  color: rgba(242, 236, 228, 0.56);
+}
+
+/* 滚动区 */
+.hole-scroll {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  min-height: 0;
+  padding: 0 32rpx;
+}
+
+/* 空对话态大号小人迎接舞台 */
+.hole-empty-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56rpx 28rpx 40rpx;
+  text-align: center;
+}
+
+.hero-chibi-halo {
+  width: 296rpx;
+  height: 296rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32rpx;
+  animation: softFloat 3.6s ease-in-out infinite;
+}
+.halo-gentle {
+  background: radial-gradient(circle, rgba(232, 180, 154, 0.24) 0%, rgba(232, 180, 154, 0.03) 72%);
+}
+.halo-vent {
+  background: radial-gradient(circle, rgba(217, 137, 124, 0.26) 0%, rgba(217, 137, 124, 0.03) 72%);
+}
+.halo-calm {
+  background: radial-gradient(circle, rgba(143, 184, 168, 0.24) 0%, rgba(143, 184, 168, 0.03) 72%);
+}
+
+@keyframes softFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10rpx); }
+}
+
+.hero-chibi-img {
+  width: 264rpx;
+  height: 264rpx;
+}
+
+.hero-persona-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #F6F0E8;
+  margin-bottom: 16rpx;
+  letter-spacing: 1rpx;
+}
+
+.hero-greeting {
+  font-size: 26rpx;
+  color: rgba(242, 236, 228, 0.72);
+  line-height: 1.72;
+  max-width: 560rpx;
+}
+
+.hero-memory-hint {
+  margin-top: 34rpx;
+  padding: 10rpx 24rpx;
+  border-radius: 100rpx;
+  background-color: rgba(230, 184, 156, 0.12);
+  font-size: 21rpx;
+  color: #E6B89C;
+}
+
+/* 消息流 */
+.hole-msg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  padding-top: 10rpx;
+}
+
+.hole-msg-row {
+  display: flex;
+}
+.is-me { justify-content: flex-end; }
+.is-hole { justify-content: flex-start; }
+
+.hole-bubble {
+  max-width: 80%;
+  padding: 24rpx 28rpx;
+  border-radius: 30rpx;
+  line-height: 1.68;
+  word-break: break-word;
+}
+
+.bubble-me {
+  background: linear-gradient(135deg, #524966 0%, #443D56 100%);
+  color: #F6F0E8;
+  border-bottom-right-radius: 10rpx;
+}
+
+.bubble-hole {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #F2ECE4;
+  border: 1rpx solid rgba(255, 255, 255, 0.06);
+  border-bottom-left-radius: 10rpx;
+}
+
+.hole-msg-text {
+  font-size: 27rpx;
+  white-space: pre-wrap;
+}
+
+.typing-bubble {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 26rpx 30rpx;
+}
+.dot-pulse {
+  width: 11rpx;
+  height: 11rpx;
+  border-radius: 50%;
+  background-color: #E6B89C;
+  animation: pulseDot 1.3s ease-in-out infinite;
+}
+.d2 { animation-delay: 0.2s; }
+.d3 { animation-delay: 0.4s; }
+@keyframes pulseDot {
+  0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1.15); }
+}
+
+/* 底部输入栏 */
+.hole-dock {
+  position: relative;
+  z-index: 15;
+  flex-shrink: 0;
+  padding: 18rpx 28rpx calc(22rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(27, 25, 35, 0) 0%, rgba(27, 25, 35, 0.94) 30%);
+}
+
+.hole-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1rpx solid rgba(255, 255, 255, 0.09);
+  border-radius: 30rpx;
+  padding: 10rpx 10rpx 10rpx 26rpx;
+}
+
+.hole-input {
+  flex: 1;
+  height: 70rpx;
+  font-size: 27rpx;
+  color: #F6F0E8;
+}
+
+.hole-send {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 24rpx;
+  background-color: rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hole-send.active {
+  background-color: #D8A488;
+}
+.icon-send-hole {
+  width: 32rpx;
+  height: 32rpx;
+  background-color: #1E1C26;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='22' y1='2' x2='11' y2='13'/%3E%3Cpolygon points='22 2 15 22 11 13 2 9 22 2'/%3E%3C/svg%3E");
+}
+
+/* 暗调记忆弹窗 */
+.hole-sheet {
+  background-color: #252230;
+}
+.hole-handle {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+.hole-sheet-title {
+  color: #F5EFE7;
+}
+.hole-sheet-close {
+  color: rgba(242, 236, 228, 0.56);
+}
+.hole-mem-tip {
+  display: block;
+  font-size: 23rpx;
+  color: rgba(242, 236, 228, 0.56);
+  line-height: 1.55;
+  margin-bottom: 24rpx;
+}
+.mem-scroll {
+  max-height: 52vh;
+}
+.mem-empty {
+  text-align: center;
+  padding: 72rpx 20rpx;
+  font-size: 24rpx;
+  color: rgba(242, 236, 228, 0.45);
+}
+.mem-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 24rpx 26rpx;
+  border-radius: 22rpx;
+  background-color: rgba(255, 255, 255, 0.06);
+  margin-bottom: 14rpx;
+}
+.mem-text {
+  flex: 1;
+  font-size: 25rpx;
+  color: #F2ECE4;
+  line-height: 1.55;
+}
+.mem-del {
+  padding: 8rpx 18rpx;
+  border-radius: 100rpx;
+  background-color: rgba(212, 133, 138, 0.16);
+  font-size: 21rpx;
+  color: #E2A3A7;
+  flex-shrink: 0;
+}

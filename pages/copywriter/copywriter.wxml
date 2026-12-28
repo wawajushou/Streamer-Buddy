@@ -1,0 +1,230 @@
+<view class="copy-page">
+  <!-- 自定义顶部导航 -->
+  <view class="custom-nav" style="padding-top: {{navMetrics.statusBarHeight}}px;">
+    <view class="custom-nav-bar" style="height: {{navMetrics.navContentHeight}}px; padding-right: {{navMetrics.menuRightGap}}px;">
+      <view class="nav-back-btn tappable" hover-class="press-soft" bindtap="goBack">
+        <view class="nav-back-icon"></view>
+      </view>
+      <text class="nav-center-title">宠粉文案馆</text>
+    </view>
+  </view>
+  <view style="height: {{navMetrics.navTotalHeight}}px;"></view>
+
+  <!-- 顶部轻工具条 -->
+  <view class="copy-toolbar">
+    <view class="copy-tool-pill tappable" hover-class="press-soft" bindtap="openSampleSheet">
+      <view class="tool-icon icon-quill"></view>
+      <text>我的写作样本</text>
+      <view class="sample-dot" wx:if="{{writingSamples}}"></view>
+    </view>
+    <view class="copy-tool-pill tappable" hover-class="press-soft" bindtap="openHistorySheet">
+      <view class="tool-icon icon-history"></view>
+      <text>历史文案</text>
+    </view>
+  </view>
+
+  <scroll-view class="copy-scroll" scroll-y scroll-into-view="{{scrollToId}}" scroll-with-animation>
+    <view class="copy-container">
+      <!-- 1. 选择写作场景（6大专属场景） -->
+      <text class="block-label">选择场景</text>
+      <view class="scene-grid">
+        <view
+          class="scene-card tappable {{selectedScene === item.key ? 'active' : ''}}"
+          hover-class="press-soft"
+          wx:for="{{scenes}}"
+          wx:key="key"
+          data-key="{{item.key}}"
+          bindtap="selectScene"
+        >
+          <text class="scene-name">{{item.name}}</text>
+          <text class="scene-sub">{{item.sub}}</text>
+        </view>
+      </view>
+
+      <!-- 灯牌升级专属等级勾选（16/18/20级） -->
+      <view class="sub-level-box fade-up" wx:if="{{selectedScene === 'badge_upgrade'}}">
+        <text class="sub-level-label">粉丝灯牌等级</text>
+        <view class="level-pills">
+          <view
+            class="level-pill tappable {{badgeLevel === item ? 'active' : ''}}"
+            hover-class="press-soft"
+            wx:for="{{badgeLevels}}"
+            wx:key="*this"
+            data-level="{{item}}"
+            bindtap="selectBadgeLevel"
+          >
+            <text>{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 2. 极简填写卡片（全部支持留空走默认） -->
+      <view class="form-card">
+        <view class="field-item" wx:if="{{selectedScene !== 'host_birthday' && selectedScene !== 'anniversary'}}">
+          <view class="field-label-row">
+            <text class="field-label">{{selectedScene === 'after_live' ? '感谢对象 / 榜上昵称' : '称呼 / 昵称'}}</text>
+            <text class="field-opt">选填</text>
+          </view>
+          <input
+            class="field-input"
+            placeholder="{{targetPlaceholder}}"
+            placeholder-style="color: #BEB4AA;"
+            value="{{targetName}}"
+            bindinput="onTargetInput"
+          />
+        </view>
+
+        <view class="field-item">
+          <view class="field-label-row">
+            <text class="field-label">{{selectedScene === 'polish' ? '写下你的想法 / 原话' : '细节回忆或想说的话'}}</text>
+            <text class="field-opt">{{selectedScene === 'polish' ? '建议填写' : '选填 · 留空绝不瞎编'}}</text>
+          </view>
+          <textarea
+            class="field-textarea"
+            placeholder="{{detailPlaceholder}}"
+            placeholder-style="color: #BEB4AA;"
+            value="{{detail}}"
+            maxlength="400"
+            auto-height
+            bindinput="onDetailInput"
+          />
+        </view>
+
+        <view class="field-item">
+          <text class="field-label">篇幅</text>
+          <view class="option-row">
+            <view
+              class="option-pill tappable {{lengthKey === item.key ? 'active' : ''}}"
+              hover-class="press-soft"
+              wx:for="{{lengthOptions}}"
+              wx:key="key"
+              data-key="{{item.key}}"
+              bindtap="selectLength"
+            >
+              <text>{{item.short}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="field-item last">
+          <text class="field-label">语气风格</text>
+          <view class="option-row">
+            <view
+              class="option-pill tappable {{toneLabel === item ? 'active' : ''}}"
+              hover-class="press-soft"
+              wx:for="{{toneOptions}}"
+              wx:key="*this"
+              data-tone="{{item}}"
+              bindtap="selectTone"
+            >
+              <text>{{item}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="generate-btn tappable {{generating ? 'disabled' : ''}}" hover-class="press-scale" bindtap="generateCopy">
+          <view class="soft-spinner btn-spinner" wx:if="{{generating}}"></view>
+          <text>{{generating ? '正在认真落笔中...' : '生成真诚文案'}}</text>
+        </view>
+      </view>
+
+      <!-- 3. 奶纸信笺成稿结果卡 -->
+      <view class="result-section fade-up" wx:if="{{resultText}}" id="result-anchor">
+        <view class="letter-card">
+          <view class="letter-header">
+            <view class="letter-tag">
+              <view class="letter-dot"></view>
+              <text>{{resultSceneName}}</text>
+            </view>
+            <text class="letter-count">约 {{resultText.length}} 字</text>
+          </view>
+
+          <view class="letter-body">
+            <text class="letter-content" user-select>{{resultText}}</text>
+          </view>
+
+          <view class="letter-footer">
+            <view class="copy-primary-btn tappable" hover-class="press-scale" bindtap="copyResult">
+              <view class="icon-copy"></view>
+              <text>一键复制</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 单一修改意见输入框（按需求移除固定微调胶囊） -->
+        <view class="revise-bar">
+          <input
+            class="revise-input"
+            placeholder="不满意？直接说怎么改，比如：再口语一点、短一点..."
+            placeholder-style="color: #ABA097;"
+            value="{{revisionInput}}"
+            confirm-type="send"
+            bindinput="onRevisionInput"
+            bindconfirm="submitRevision"
+          />
+          <view class="revise-btn tappable {{revisionInput && !generating ? 'active' : ''}}" hover-class="press-soft" bindtap="submitRevision">
+            <text>重写</text>
+          </view>
+        </view>
+      </view>
+
+      <view style="height: 80rpx;"></view>
+    </view>
+  </scroll-view>
+
+  <!-- ===== 我的写作样本弹窗（去AI味核心锚点） ===== -->
+  <view class="sheet-mask" wx:if="{{showSampleSheet}}" bindtap="closeSampleSheet">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-header">
+        <text class="sheet-title">我的写作样本</text>
+        <text class="sheet-close" bindtap="closeSampleSheet">关闭</text>
+      </view>
+      <text class="sheet-tip">贴 1～2 段你以前自己写过的真实谢粉长文或朋友圈，助手会自动学习你的断句习惯与说话温度，写出来更像你自己。</text>
+
+      <textarea
+        class="sample-textarea"
+        placeholder="粘贴一段你平时写的真诚文字（选填）..."
+        placeholder-style="color: #BEB4AA;"
+        value="{{sampleDraft}}"
+        maxlength="1200"
+        bindinput="onSampleInput"
+      />
+
+      <view class="sample-save-btn tappable" hover-class="press-scale" bindtap="saveWritingSamples">
+        <text>{{savingSample ? '保存中...' : '保存个人口吻样本'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 历史文案记录弹窗 ===== -->
+  <view class="sheet-mask" wx:if="{{showHistorySheet}}" bindtap="closeHistorySheet">
+    <view class="sheet-panel" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-header">
+        <text class="sheet-title">历史生成文案</text>
+        <text class="sheet-close" bindtap="closeHistorySheet">关闭</text>
+      </view>
+
+      <scroll-view class="history-scroll" scroll-y>
+        <view class="history-empty" wx:if="{{historyList.length === 0}}">
+          <text>还没有生成过文案，写一封试试吧～</text>
+        </view>
+        <view
+          class="history-card tappable"
+          hover-class="press-soft"
+          wx:for="{{historyList}}"
+          wx:key="_id"
+          data-item="{{item}}"
+          bindtap="pickHistoryItem"
+        >
+          <view class="history-top">
+            <text class="history-scene">{{item.sceneName}}{{item.targetName ? ' · ' + item.targetName : ''}}</text>
+            <text class="history-time">{{item.timeText}}</text>
+          </view>
+          <text class="history-preview">{{item.content}}</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

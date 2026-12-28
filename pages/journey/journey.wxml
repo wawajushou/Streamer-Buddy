@@ -1,0 +1,145 @@
+<view class="journey-page">
+  <!-- 自定义顶部导航 -->
+  <view class="custom-nav" style="padding-top: {{navMetrics.statusBarHeight}}px;">
+    <view class="custom-nav-bar" style="height: {{navMetrics.navContentHeight}}px; padding-right: {{navMetrics.menuRightGap}}px;">
+      <view class="nav-back-btn tappable" hover-class="press-soft" bindtap="goBack">
+        <view class="nav-back-icon"></view>
+      </view>
+      <text class="nav-center-title">一路走来</text>
+    </view>
+  </view>
+  <view style="height: {{navMetrics.navTotalHeight}}px;"></view>
+
+  <!-- 年份快速跳转吸顶胶囊 -->
+  <view class="year-nav-bar" wx:if="{{years.length > 0}}">
+    <scroll-view class="year-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="year-pill-row">
+        <view
+          class="year-pill tappable {{activeYear === item ? 'active' : ''}}"
+          hover-class="press-soft"
+          wx:for="{{years}}"
+          wx:key="*this"
+          data-year="{{item}}"
+          bindtap="jumpToYear"
+        >
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <scroll-view class="journey-scroll" scroll-y scroll-into-view="{{scrollToId}}" scroll-with-animation>
+    <view class="journey-body">
+      <!-- ===== 顶部：自 2022.08.22 实时开播陪伴计时器 ===== -->
+      <view class="timer-hero fade-up">
+        <text class="timer-since">SINCE 2022 · 08 · 22</text>
+        <view class="timer-days-row">
+          <text class="timer-prefix">第</text>
+          <text class="timer-days-num">{{elapsed.totalDays}}</text>
+          <text class="timer-prefix">天</text>
+        </view>
+        <view class="timer-detail-pill">
+          <text class="timer-detail-text">{{elapsed.years}} 年 {{elapsed.months}} 个月 {{elapsed.days}} 天 · {{elapsed.clock}}</text>
+        </view>
+        <text class="timer-quote">每一首歌，每一阵风，都是走过的光</text>
+      </view>
+
+      <!-- 演示状态温柔提示（仅当云端 milestones 为空时展示） -->
+      <view class="demo-banner" wx:if="{{isDemoMode}}">
+        <text class="demo-banner-text">当前为示例预览，后续把照片录入云数据库 milestones 集合后会自动呈现完整时光长卷（点击卡片可体验柔光显影切换）</text>
+      </view>
+
+      <!-- 加载态 -->
+      <view class="loading-box" wx:if="{{loading}}">
+        <view class="soft-spinner"></view>
+        <text class="loading-text">正在翻开时光画卷...</text>
+      </view>
+
+      <!-- ===== 纵向绘本时间线（方案 B） ===== -->
+      <view class="timeline-wrap" wx:if="{{!loading}}">
+        <view class="timeline-rail"></view>
+
+        <block wx:for="{{yearGroups}}" wx:key="year">
+          <!-- 年份节点标识 -->
+          <view class="year-chapter" id="year-{{item.year}}">
+            <view class="year-dot-ring">
+              <view class="year-dot-core"></view>
+            </view>
+            <text class="year-chapter-num">{{item.year}}</text>
+            <text class="year-chapter-count">{{item.items.length}} 个瞬间</text>
+          </view>
+
+          <!-- 该年份下的每一张漫画明信片 -->
+          <block wx:for="{{item.items}}" wx:for-item="card" wx:key="id">
+            <view class="milestone-row fade-up">
+              <view class="node-dot {{card.revealed ? 'revealed' : ''}}"></view>
+
+              <view class="postcard">
+                <view class="postcard-head">
+                  <text class="postcard-date">{{card.date}}</text>
+                  <text class="postcard-title" wx:if="{{card.title}}">{{card.title}}</text>
+                </view>
+
+                <!-- 柔光显影切换相框：默认漫画图，点击柔光显影为真实原照 -->
+                <view
+                  class="photo-frame tappable"
+                  hover-class="press-scale"
+                  data-id="{{card.id}}"
+                  bindtap="toggleReveal"
+                >
+                  <!-- 底层：真实原照 -->
+                  <image
+                    class="frame-img origin-img {{card.revealed ? 'visible' : ''}}"
+                    src="{{card.originUrl}}"
+                    mode="aspectFill"
+                    lazy-load="{{true}}"
+                  />
+                  <!-- 上层：漫画图（未显影时可见，显影时柔和淡出） -->
+                  <image
+                    class="frame-img comic-img {{card.revealed ? 'faded' : ''}}"
+                    src="{{card.comicUrl}}"
+                    mode="aspectFill"
+                    lazy-load="{{true}}"
+                  />
+
+                  <!-- 显影瞬间柔光层 -->
+                  <view class="develop-glow {{card.revealed ? 'active' : ''}}"></view>
+
+                  <!-- 右上角状态轻标签 -->
+                  <view class="mode-badge {{card.revealed ? 'is-origin' : ''}}">
+                    <text>{{card.revealed ? '真实原照' : '点击显影原照'}}</text>
+                  </view>
+
+                  <!-- 显影为原照后支持一键全屏细看 -->
+                  <view
+                    class="zoom-btn tappable"
+                    hover-class="press-soft"
+                    wx:if="{{card.revealed}}"
+                    data-url="{{card.originUrl}}"
+                    catchtap="previewOrigin"
+                  >
+                    <view class="icon-expand"></view>
+                  </view>
+                </view>
+
+                <!-- 寄语一句话（留空时优雅隐藏） -->
+                <view class="postcard-caption" wx:if="{{card.caption}}">
+                  <text class="caption-text">{{card.caption}}</text>
+                </view>
+              </view>
+            </view>
+          </block>
+        </block>
+
+        <!-- 尾页留白彩蛋卡 -->
+        <view class="ending-chapter">
+          <view class="ending-dot"></view>
+          <view class="ending-card">
+            <text class="ending-title">未完待续</text>
+            <text class="ending-sub">下一章，正在路上 ✨</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

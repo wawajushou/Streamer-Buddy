@@ -1,0 +1,425 @@
+/* ===== 宠粉文案馆：奶油纸笺 × 暖杏手账风 ===== */
+
+.copy-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-cream);
+}
+
+.copy-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14rpx 32rpx 18rpx;
+  flex-shrink: 0;
+}
+
+.copy-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 22rpx;
+  border-radius: 100rpx;
+  background-color: #FFFFFF;
+  border: 1rpx solid var(--border-warm);
+  font-size: 23rpx;
+  font-weight: 500;
+  color: var(--text-ink);
+  box-shadow: 0 4rpx 14rpx rgba(44, 38, 35, 0.03);
+}
+
+.sample-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background-color: var(--accent-apricot);
+}
+
+.tool-icon {
+  width: 24rpx;
+  height: 24rpx;
+  background-color: var(--accent-apricot);
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  -webkit-mask-position: center;
+}
+.icon-quill {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z'/%3E%3Cline x1='16' y1='8' x2='2' y2='22'/%3E%3C/svg%3E");
+}
+.icon-history {
+  background-color: var(--text-sub);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E");
+}
+
+.copy-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.copy-container {
+  padding: 6rpx 32rpx 40rpx;
+}
+
+.block-label {
+  display: block;
+  font-size: 23rpx;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 16rpx;
+  padding-left: 6rpx;
+}
+
+/* 6 场景网格 */
+.scene-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.scene-card {
+  background-color: #FFFFFF;
+  border-radius: 26rpx;
+  padding: 24rpx 24rpx;
+  border: 2rpx solid transparent;
+  box-shadow: 0 6rpx 20rpx rgba(44, 38, 35, 0.035);
+}
+
+.scene-card.active {
+  background: linear-gradient(145deg, #FFFBF6 0%, #FDF1E7 100%);
+  border-color: var(--accent-apricot);
+}
+
+.scene-name {
+  display: block;
+  font-size: 27rpx;
+  font-weight: 700;
+  color: var(--text-ink);
+  margin-bottom: 4rpx;
+}
+
+.scene-sub {
+  display: block;
+  font-size: 21rpx;
+  color: var(--text-muted);
+}
+
+/* 灯牌等级专属栏 */
+.sub-level-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 20rpx 26rpx;
+  margin-bottom: 24rpx;
+  border: 1rpx solid var(--border-warm);
+}
+.sub-level-label {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--text-ink);
+}
+.level-pills {
+  display: flex;
+  gap: 14rpx;
+}
+.level-pill {
+  padding: 10rpx 24rpx;
+  border-radius: 100rpx;
+  background-color: var(--bg-warm-tint);
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+.level-pill.active {
+  background-color: var(--accent-apricot);
+  color: #FFFFFF;
+}
+
+/* 表单卡片 */
+.form-card {
+  background-color: #FFFFFF;
+  border-radius: var(--radius-xl);
+  padding: 34rpx 30rpx 32rpx;
+  box-shadow: var(--shadow-card);
+  border: 1rpx solid var(--border-warm);
+  margin-bottom: 32rpx;
+}
+
+.field-item {
+  margin-bottom: 28rpx;
+}
+.field-item.last {
+  margin-bottom: 34rpx;
+}
+
+.field-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12rpx;
+}
+
+.field-label {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--text-ink);
+  margin-bottom: 10rpx;
+}
+.field-label-row .field-label {
+  margin-bottom: 0;
+}
+
+.field-opt {
+  font-size: 21rpx;
+  color: var(--text-soft);
+}
+
+.field-input {
+  width: 100%;
+  height: 82rpx;
+  background-color: var(--bg-warm-tint);
+  border-radius: 20rpx;
+  padding: 0 24rpx;
+  font-size: 26rpx;
+  color: var(--text-ink);
+}
+
+.field-textarea {
+  width: 100%;
+  min-height: 136rpx;
+  background-color: var(--bg-warm-tint);
+  border-radius: 22rpx;
+  padding: 22rpx 24rpx;
+  font-size: 26rpx;
+  color: var(--text-ink);
+  line-height: 1.55;
+}
+
+.option-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.option-pill {
+  padding: 14rpx 24rpx;
+  border-radius: 100rpx;
+  background-color: var(--bg-warm-tint);
+  font-size: 24rpx;
+  color: var(--text-sub);
+  font-weight: 500;
+}
+.option-pill.active {
+  background-color: var(--text-ink);
+  color: #FAF7F2;
+}
+
+.generate-btn {
+  width: 100%;
+  height: 94rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(135deg, #E2976E 0%, #D48157 100%);
+  color: #FFFFFF;
+  font-size: 29rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14rpx;
+  box-shadow: 0 12rpx 28rpx rgba(212, 129, 87, 0.28);
+}
+.generate-btn.disabled {
+  opacity: 0.72;
+}
+.btn-spinner {
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: #FFFFFF;
+}
+
+/* 信笺结果卡 */
+.result-section {
+  margin-bottom: 24rpx;
+}
+
+.letter-card {
+  background: linear-gradient(180deg, #FFFDF9 0%, #FCF8F1 100%);
+  border-radius: var(--radius-xl);
+  padding: 34rpx 32rpx 30rpx;
+  border: 1rpx solid rgba(212, 166, 134, 0.25);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 22rpx;
+}
+
+.letter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx dashed rgba(44, 38, 35, 0.1);
+  margin-bottom: 24rpx;
+}
+
+.letter-tag {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--accent-apricot);
+}
+.letter-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background-color: var(--accent-apricot);
+}
+
+.letter-count {
+  font-size: 21rpx;
+  color: var(--text-muted);
+}
+
+.letter-body {
+  margin-bottom: 28rpx;
+}
+
+.letter-content {
+  font-size: 28rpx;
+  color: var(--text-ink);
+  line-height: 1.82;
+  white-space: pre-wrap;
+  display: block;
+}
+
+.letter-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.copy-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 18rpx 34rpx;
+  border-radius: 100rpx;
+  background-color: var(--text-ink);
+  color: #FAF7F2;
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.icon-copy {
+  width: 26rpx;
+  height: 26rpx;
+  background-color: #FAF7F2;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='13' height='13' rx='2' ry='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E");
+}
+
+/* 单一修改意见栏 */
+.revise-bar {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  background-color: #FFFFFF;
+  border-radius: 26rpx;
+  padding: 12rpx 12rpx 12rpx 24rpx;
+  border: 1rpx solid var(--border-warm);
+  box-shadow: 0 6rpx 18rpx rgba(44, 38, 35, 0.04);
+}
+.revise-input {
+  flex: 1;
+  height: 68rpx;
+  font-size: 25rpx;
+  color: var(--text-ink);
+}
+.revise-btn {
+  padding: 16rpx 28rpx;
+  border-radius: 20rpx;
+  background-color: #E3DBD2;
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+.revise-btn.active {
+  background-color: var(--accent-apricot);
+}
+
+/* 弹窗样式 */
+.sheet-tip {
+  display: block;
+  font-size: 23rpx;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-bottom: 22rpx;
+}
+.sample-textarea {
+  width: 100%;
+  height: 300rpx;
+  background-color: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 24rpx;
+  font-size: 26rpx;
+  color: var(--text-ink);
+  line-height: 1.65;
+  border: 1rpx solid var(--border-warm);
+  margin-bottom: 26rpx;
+}
+.sample-save-btn {
+  width: 100%;
+  height: 90rpx;
+  border-radius: 26rpx;
+  background-color: var(--accent-apricot);
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.history-scroll {
+  max-height: 56vh;
+}
+.history-empty {
+  text-align: center;
+  padding: 80rpx 0;
+  font-size: 25rpx;
+  color: var(--text-muted);
+}
+.history-card {
+  background-color: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 26rpx 28rpx;
+  margin-bottom: 16rpx;
+  border: 1rpx solid var(--border-warm);
+}
+.history-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+.history-scene {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--accent-apricot);
+}
+.history-time {
+  font-size: 21rpx;
+  color: var(--text-soft);
+}
+.history-preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 25rpx;
+  color: var(--text-sub);
+  line-height: 1.55;
+}

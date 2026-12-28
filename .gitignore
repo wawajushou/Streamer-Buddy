@@ -102,3 +102,6 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Local API secrets (never commit)
+cloudfunctions/aiAssistant/config.local.js
