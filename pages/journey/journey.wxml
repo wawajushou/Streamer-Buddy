@@ -5,30 +5,35 @@
       <view class="nav-back-btn tappable" hover-class="press-soft" bindtap="goBack">
         <view class="nav-back-icon"></view>
       </view>
-      <text class="nav-center-title">一路走来</text>
+      <text class="nav-center-title">声声岁岁</text>
     </view>
   </view>
   <view style="height: {{navMetrics.navTotalHeight}}px;"></view>
 
-  <!-- 年份快速跳转吸顶胶囊 -->
+  <!-- 年份分册切换吸顶栏 -->
   <view class="year-nav-bar" wx:if="{{years.length > 0}}">
     <scroll-view class="year-scroll" scroll-x enhanced show-scrollbar="{{false}}">
       <view class="year-pill-row">
         <view
-          class="year-pill tappable {{activeYear === item ? 'active' : ''}}"
+          class="year-pill tappable {{activeYear === item.year ? 'active' : ''}}"
           hover-class="press-soft"
           wx:for="{{years}}"
-          wx:key="*this"
-          data-year="{{item}}"
-          bindtap="jumpToYear"
+          wx:key="year"
+          data-year="{{item.year}}"
+          bindtap="switchYear"
         >
-          <text>{{item}}</text>
+          <text class="year-pill-num">{{item.year}}</text>
         </view>
       </view>
     </scroll-view>
   </view>
 
-  <scroll-view class="journey-scroll" scroll-y scroll-into-view="{{scrollToId}}" scroll-with-animation>
+  <scroll-view
+    class="journey-scroll"
+    scroll-y
+    scroll-top="{{scrollTop}}"
+    scroll-with-animation
+  >
     <view class="journey-body">
       <!-- ===== 顶部：自 2022.08.22 实时开播陪伴计时器 ===== -->
       <view class="timer-hero fade-up">
@@ -44,9 +49,9 @@
         <text class="timer-quote">每一首歌，每一阵风，都是走过的光</text>
       </view>
 
-      <!-- 演示状态温柔提示（仅当云端 milestones 为空时展示） -->
+      <!-- 演示状态温柔提示（云端 milestones 录入后自动隐藏） -->
       <view class="demo-banner" wx:if="{{isDemoMode}}">
-        <text class="demo-banner-text">当前为示例预览，后续把照片录入云数据库 milestones 集合后会自动呈现完整时光长卷（点击卡片可体验柔光显影切换）</text>
+        <text class="demo-banner-text">当前为示例预览（含高光漫画显影、复古胶片显影与同日连拍），导入照片集后将自动呈现全部真实回忆</text>
       </view>
 
       <!-- 加载态 -->
@@ -55,87 +60,199 @@
         <text class="loading-text">正在翻开时光画卷...</text>
       </view>
 
-      <!-- ===== 纵向绘本时间线（方案 B） ===== -->
-      <view class="timeline-wrap" wx:if="{{!loading}}">
+      <!-- ===== 当前年份分册：纵向绘本时间线 ===== -->
+      <view class="timeline-wrap" wx:if="{{!loading && currentCards.length > 0}}">
         <view class="timeline-rail"></view>
 
-        <block wx:for="{{yearGroups}}" wx:key="year">
-          <!-- 年份节点标识 -->
-          <view class="year-chapter" id="year-{{item.year}}">
-            <view class="year-dot-ring">
-              <view class="year-dot-core"></view>
-            </view>
-            <text class="year-chapter-num">{{item.year}}</text>
-            <text class="year-chapter-count">{{item.items.length}} 个瞬间</text>
+        <!-- 当前分册章节头 -->
+        <view class="year-chapter">
+          <view class="year-dot-ring">
+            <view class="year-dot-core"></view>
           </view>
+          <text class="year-chapter-num">{{activeYear}}</text>
+          <text class="year-chapter-count">本年收藏 {{currentYearPhotoCount}} 张照片</text>
+        </view>
 
-          <!-- 该年份下的每一张漫画明信片 -->
-          <block wx:for="{{item.items}}" wx:for-item="card" wx:key="id">
-            <view class="milestone-row fade-up">
-              <view class="node-dot {{card.revealed ? 'revealed' : ''}}"></view>
+        <!-- 每一天的明信片卡片 -->
+        <block wx:for="{{currentCards}}" wx:for-item="card" wx:for-index="cardIdx" wx:key="id">
+          <view class="milestone-row fade-up">
+            <view class="node-dot {{card.photos[card.activeIndex].revealed ? 'revealed' : ''}}"></view>
 
-              <view class="postcard">
-                <view class="postcard-head">
+            <view class="postcard">
+              <!-- 卡片顶栏：日期 + 多图页码 -->
+              <view class="postcard-head">
+                <view class="postcard-head-left">
                   <text class="postcard-date">{{card.date}}</text>
-                  <text class="postcard-title" wx:if="{{card.title}}">{{card.title}}</text>
                 </view>
-
-                <!-- 柔光显影切换相框：默认漫画图，点击柔光显影为真实原照 -->
-                <view
-                  class="photo-frame tappable"
-                  hover-class="press-scale"
-                  data-id="{{card.id}}"
-                  bindtap="toggleReveal"
-                >
-                  <!-- 底层：真实原照 -->
-                  <image
-                    class="frame-img origin-img {{card.revealed ? 'visible' : ''}}"
-                    src="{{card.originUrl}}"
-                    mode="aspectFill"
-                    lazy-load="{{true}}"
-                  />
-                  <!-- 上层：漫画图（未显影时可见，显影时柔和淡出） -->
-                  <image
-                    class="frame-img comic-img {{card.revealed ? 'faded' : ''}}"
-                    src="{{card.comicUrl}}"
-                    mode="aspectFill"
-                    lazy-load="{{true}}"
-                  />
-
-                  <!-- 显影瞬间柔光层 -->
-                  <view class="develop-glow {{card.revealed ? 'active' : ''}}"></view>
-
-                  <!-- 右上角状态轻标签 -->
-                  <view class="mode-badge {{card.revealed ? 'is-origin' : ''}}">
-                    <text>{{card.revealed ? '真实原照' : '点击显影原照'}}</text>
-                  </view>
-
-                  <!-- 显影为原照后支持一键全屏细看 -->
-                  <view
-                    class="zoom-btn tappable"
-                    hover-class="press-soft"
-                    wx:if="{{card.revealed}}"
-                    data-url="{{card.originUrl}}"
-                    catchtap="previewOrigin"
-                  >
-                    <view class="icon-expand"></view>
-                  </view>
-                </view>
-
-                <!-- 寄语一句话（留空时优雅隐藏） -->
-                <view class="postcard-caption" wx:if="{{card.caption}}">
-                  <text class="caption-text">{{card.caption}}</text>
+                <view class="multi-badge" wx:if="{{card.photos.length > 1}}">
+                  <text>{{card.activeIndex + 1}} / {{card.photos.length}}</text>
                 </view>
               </view>
+
+              <!-- 单图模式 -->
+              <view
+                class="photo-frame {{card.isLandscape ? 'frame-landscape' : 'frame-portrait'}} tappable"
+                hover-class="press-scale"
+                wx:if="{{card.photos.length === 1}}"
+                data-card-idx="{{cardIdx}}"
+                data-photo-idx="0"
+                bindtap="toggleReveal"
+              >
+                <!-- A. 有漫画图：漫画 <-> 真实原照柔光显影 -->
+                <block wx:if="{{card.photos[0].comicUrl}}">
+                  <image
+                    class="frame-img origin-img {{card.photos[0].revealed ? 'visible' : ''}}"
+                    src="{{card.photos[0].originUrl}}"
+                    mode="aspectFill"
+                    lazy-load="{{true}}"
+                  />
+                  <image
+                    class="frame-img comic-img {{card.photos[0].revealed ? 'faded' : ''}}"
+                    src="{{card.photos[0].comicUrl}}"
+                    mode="aspectFill"
+                    lazy-load="{{true}}"
+                  />
+                </block>
+
+                <!-- B. 无漫画图（日常照）：复古宝丽来柔雾 <-> 清晰原照柔光显影 -->
+                <block wx:else>
+                  <image
+                    class="frame-img film-img {{card.photos[0].revealed ? 'developed' : ''}}"
+                    src="{{card.photos[0].originUrl}}"
+                    mode="aspectFill"
+                    lazy-load="{{true}}"
+                  />
+                  <view class="film-mist-veil {{card.photos[0].revealed ? 'cleared' : ''}}">
+                    <view class="film-shutter-ring">
+                      <view class="icon-spark-film"></view>
+                    </view>
+                    <text class="film-hint-text">轻点显影这一刻</text>
+                  </view>
+                </block>
+
+                <view class="develop-glow {{card.photos[0].revealed ? 'active' : ''}}"></view>
+
+                <view class="mode-badge {{card.photos[0].revealed ? 'is-origin' : ''}}">
+                  <text>{{card.photos[0].revealed ? '真实原照' : (card.photos[0].comicUrl ? '点击显影原照' : '待显影')}}</text>
+                </view>
+
+                <view
+                  class="zoom-btn tappable"
+                  hover-class="press-soft"
+                  wx:if="{{card.photos[0].revealed}}"
+                  data-card-idx="{{cardIdx}}"
+                  data-photo-idx="0"
+                  catchtap="previewPhoto"
+                >
+                  <view class="icon-expand"></view>
+                </view>
+              </view>
+
+              <!-- 多图同日连拍模式：左右滑动 + 备注实时随图切换 -->
+              <view class="swiper-frame-wrap" wx:if="{{card.photos.length > 1}}">
+                <swiper
+                  class="photo-swiper {{card.isLandscape ? 'frame-landscape' : 'frame-portrait'}}"
+                  current="{{card.activeIndex}}"
+                  duration="300"
+                  data-card-idx="{{cardIdx}}"
+                  bindchange="onSwiperChange"
+                >
+                  <swiper-item wx:for="{{card.photos}}" wx:for-item="photo" wx:for-index="pIdx" wx:key="pIdx">
+                    <view
+                      class="photo-frame {{card.isLandscape ? 'frame-landscape' : 'frame-portrait'}} tappable"
+                      hover-class="press-scale"
+                      data-card-idx="{{cardIdx}}"
+                      data-photo-idx="{{pIdx}}"
+                      bindtap="toggleReveal"
+                    >
+                      <block wx:if="{{photo.comicUrl}}">
+                        <image
+                          class="frame-img origin-img {{photo.revealed ? 'visible' : ''}}"
+                          src="{{photo.originUrl}}"
+                          mode="aspectFill"
+                          lazy-load="{{true}}"
+                        />
+                        <image
+                          class="frame-img comic-img {{photo.revealed ? 'faded' : ''}}"
+                          src="{{photo.comicUrl}}"
+                          mode="aspectFill"
+                          lazy-load="{{true}}"
+                        />
+                      </block>
+                      <block wx:else>
+                        <image
+                          class="frame-img film-img {{photo.revealed ? 'developed' : ''}}"
+                          src="{{photo.originUrl}}"
+                          mode="aspectFill"
+                          lazy-load="{{true}}"
+                        />
+                        <view class="film-mist-veil {{photo.revealed ? 'cleared' : ''}}">
+                          <view class="film-shutter-ring">
+                            <view class="icon-spark-film"></view>
+                          </view>
+                          <text class="film-hint-text">轻点显影这一刻</text>
+                        </view>
+                      </block>
+
+                      <view class="develop-glow {{photo.revealed ? 'active' : ''}}"></view>
+
+                      <view class="mode-badge {{photo.revealed ? 'is-origin' : ''}}">
+                        <text>{{photo.revealed ? '真实原照' : (photo.comicUrl ? '点击显影原照' : '待显影')}}</text>
+                      </view>
+
+                      <view
+                        class="zoom-btn tappable"
+                        hover-class="press-soft"
+                        wx:if="{{photo.revealed}}"
+                        data-card-idx="{{cardIdx}}"
+                        data-photo-idx="{{pIdx}}"
+                        catchtap="previewPhoto"
+                      >
+                        <view class="icon-expand"></view>
+                      </view>
+                    </view>
+                  </swiper-item>
+                </swiper>
+
+                <!-- 多图轻巧指示点 -->
+                <view class="swiper-dots">
+                  <view
+                    class="s-dot {{card.activeIndex === dIdx ? 'active' : ''}}"
+                    wx:for="{{card.photos}}"
+                    wx:for-index="dIdx"
+                    wx:key="dIdx"
+                  ></view>
+                </view>
+              </view>
+
+              <!-- 随当前照片实时切换的一句话寄语 -->
+              <view class="postcard-caption" wx:if="{{card.photos[card.activeIndex].caption}}">
+                <text class="caption-text">{{card.photos[card.activeIndex].caption}}</text>
+              </view>
             </view>
-          </block>
+          </view>
         </block>
 
-        <!-- 尾页留白彩蛋卡 -->
+        <!-- 每年末尾：有下一年显示「翻到下一年」，最后一年显示「未完待续」 -->
         <view class="ending-chapter">
           <view class="ending-dot"></view>
-          <view class="ending-card">
-            <text class="ending-title">未完待续</text>
+
+          <view
+            class="next-year-card tappable"
+            hover-class="press-scale"
+            wx:if="{{nextYear}}"
+            data-year="{{nextYear}}"
+            bindtap="switchYear"
+          >
+            <view class="next-year-left">
+              <text class="next-year-kicker">NEXT CHAPTER</text>
+              <text class="next-year-title">翻到下一年 · {{nextYear}}</text>
+            </view>
+            <view class="next-year-arrow"></view>
+          </view>
+
+          <view class="ending-card" wx:else>
+            <text class="ending-title">回头看走过的路，原来每一次认真唱歌，都在把日子照亮</text>
             <text class="ending-sub">下一章，正在路上 ✨</text>
           </view>
         </view>

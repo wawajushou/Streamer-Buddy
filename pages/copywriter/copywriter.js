@@ -1,60 +1,50 @@
 const SAMPLE_CACHE_KEY = 'sb_writing_samples_v2';
 
-const SCENES = [
+const GRID_SCENES = [
   {
     key: 'badge_upgrade',
     name: '灯牌升级致谢',
     sub: '16 / 18 / 20 级信件',
     defaultLength: 'long',
-    targetPlaceholder: '如：王哥、小陈、X姐（留空用通用暖称）',
-    detailPlaceholder: '如：每天早上都来听我唱歌，陪我从去年走到现在，准备了一点小礼物…'
+    detailPlaceholder: '如：每天早上都准时来听我唱歌…'
   },
   {
     key: 'after_live',
     name: '下播谢榜',
     sub: '直播结束暖心致谢',
     defaultLength: 'medium',
-    targetPlaceholder: '如：榜一大哥、今天在直播间的各位家人',
-    detailPlaceholder: '如：今天降温嗓子有点累，多亏大家一直刷屏陪我撑下来…'
+    detailPlaceholder: '如：今天降温嗓子累，多亏大家陪着…'
   },
   {
     key: 'anniversary',
     name: '直播周年纪念',
     sub: '一路坚持的心路长文',
     defaultLength: 'long',
-    targetPlaceholder: '',
-    detailPlaceholder: '如：不知不觉已经播了第四年，从一开始紧张到现在像老朋友一样…'
+    detailPlaceholder: '如：不知不觉已经播了第四年…'
   },
   {
     key: 'host_birthday',
     name: '直播间过生日',
     sub: '写给陪我庆生的大家',
     defaultLength: 'long',
-    targetPlaceholder: '',
-    detailPlaceholder: '如：又长大一岁，谢谢大家今天在直播间陪我吹蜡烛、刷生日快乐…'
-  },
-  {
-    key: 'holiday',
-    name: '节日祝福',
-    sub: '不套路的走心问候',
-    defaultLength: 'medium',
-    targetPlaceholder: '如：直播间的家人们 / 某位老粉',
-    detailPlaceholder: '如：中秋快乐，记得吃月饼陪家人，降温了注意添衣…'
-  },
-  {
-    key: 'polish',
-    name: '自由润色扩写',
-    sub: '把零散想法顺成好文',
-    defaultLength: 'medium',
-    targetPlaceholder: '发给谁看的？（选填）',
-    detailPlaceholder: '直接把你想说的几句大白话打在这里，我帮你理顺、丰满，绝不写成作文腔…'
+    detailPlaceholder: '如：谢谢大家今天陪我吹蜡烛…'
   }
 ];
 
+const POLISH_SCENE = {
+  key: 'polish',
+  name: '自由润色扩写',
+  sub: '把零散想法顺成真诚好文',
+  defaultLength: 'medium',
+  detailPlaceholder: '直接把你想说的几句大白话打在这里…'
+};
+
+const ALL_SCENES = [...GRID_SCENES, POLISH_SCENE];
+
 const LENGTH_OPTIONS = [
-  { key: 'short', short: '短句暖心', label: '短句暖心（约80-140字）' },
-  { key: 'medium', short: '适中走心', label: '适中走心（约200-280字）' },
-  { key: 'long', short: '长篇书信', label: '长篇书信（约350-500字）' }
+  { key: 'short', short: '短句暖心', range: '约100字', label: '短句暖心（约80-130字）' },
+  { key: 'medium', short: '适中走心', range: '200-300字', label: '适中走心（约200-300字）' },
+  { key: 'long', short: '长篇书信', range: '400-500字', label: '长篇书信（约400-500字）' }
 ];
 
 const TONE_OPTIONS = ['真诚大白话', '温柔细腻', '俏皮亲切', '微文艺'];
@@ -67,7 +57,7 @@ Page({
       navTotalHeight: 64,
       menuRightGap: 100
     },
-    scenes: SCENES,
+    gridScenes: GRID_SCENES,
     badgeLevels: ['16级', '18级', '20级'],
     lengthOptions: LENGTH_OPTIONS,
     toneOptions: TONE_OPTIONS,
@@ -75,11 +65,12 @@ Page({
     selectedScene: 'badge_upgrade',
     badgeLevel: '16级',
     targetName: '',
-    detail: '',
+    topic: '',
+    detailPoints: [''],
+    polishText: '',
     lengthKey: 'long',
     toneLabel: '真诚大白话',
-    targetPlaceholder: SCENES[0].targetPlaceholder,
-    detailPlaceholder: SCENES[0].detailPlaceholder,
+    detailPlaceholder: GRID_SCENES[0].detailPlaceholder,
 
     generating: false,
     resultText: '',
@@ -99,10 +90,20 @@ Page({
     historyList: []
   },
 
-  onLoad: function () {
+  onLoad: function (options) {
     const app = getApp();
     if (app && app.globalData && app.globalData.navMetrics) {
       this.setData({ navMetrics: app.globalData.navMetrics });
+    }
+    if (options && options.scene) {
+      const found = ALL_SCENES.find((s) => s.key === options.scene);
+      if (found) {
+        this.setData({
+          selectedScene: found.key,
+          lengthKey: found.defaultLength,
+          detailPlaceholder: found.detailPlaceholder
+        });
+      }
     }
     this.loadWritingSamples();
     this.fetchHistory();
@@ -114,11 +115,10 @@ Page({
 
   selectScene: function (e) {
     const key = e.currentTarget.dataset.key;
-    const found = SCENES.find((s) => s.key === key) || SCENES[0];
+    const found = ALL_SCENES.find((s) => s.key === key) || GRID_SCENES[0];
     this.setData({
       selectedScene: key,
       lengthKey: found.defaultLength,
-      targetPlaceholder: found.targetPlaceholder,
       detailPlaceholder: found.detailPlaceholder
     });
   },
@@ -131,8 +131,33 @@ Page({
     this.setData({ targetName: e.detail.value });
   },
 
-  onDetailInput: function (e) {
-    this.setData({ detail: e.detail.value });
+  onTopicInput: function (e) {
+    this.setData({ topic: e.detail.value });
+  },
+
+  // 分点式细节回忆输入
+  onPointInput: function (e) {
+    const idx = e.currentTarget.dataset.index;
+    const val = e.detail.value;
+    this.setData({ [`detailPoints[${idx}]`]: val });
+  },
+
+  addDetailPoint: function () {
+    if (this.data.detailPoints.length >= 6) return;
+    this.setData({
+      detailPoints: [...this.data.detailPoints, '']
+    });
+  },
+
+  removeDetailPoint: function (e) {
+    const idx = e.currentTarget.dataset.index;
+    if (this.data.detailPoints.length <= 1) return;
+    const next = this.data.detailPoints.filter((_, i) => i !== idx);
+    this.setData({ detailPoints: next });
+  },
+
+  onPolishTextInput: function (e) {
+    this.setData({ polishText: e.detail.value });
   },
 
   selectLength: function (e) {
@@ -147,11 +172,23 @@ Page({
     this.setData({ revisionInput: e.detail.value });
   },
 
+  composeDetailText: function () {
+    if (this.data.selectedScene === 'polish') {
+      return (this.data.polishText || '').trim();
+    }
+    const valid = (this.data.detailPoints || [])
+      .map((s) => String(s || '').trim())
+      .filter(Boolean);
+    if (valid.length === 0) return '';
+    if (valid.length === 1) return valid[0];
+    return valid.map((item, i) => `${i + 1}. ${item}`).join('\n');
+  },
+
   // ===== 生成 / 修改文案 =====
   generateCopy: function () {
     if (this.data.generating) return;
-    if (this.data.selectedScene === 'polish' && !this.data.detail.trim()) {
-      wx.showToast({ title: '先写下你的几句想法吧', icon: 'none' });
+    if (this.data.selectedScene === 'polish' && !this.data.polishText.trim() && !this.data.topic.trim()) {
+      wx.showToast({ title: '先写下主题或几句想法吧', icon: 'none' });
       return;
     }
     this.callCopyApi('');
@@ -165,11 +202,12 @@ Page({
   },
 
   callCopyApi: function (revisionNote) {
-    const sceneObj = SCENES.find((s) => s.key === this.data.selectedScene) || SCENES[0];
+    const sceneObj = ALL_SCENES.find((s) => s.key === this.data.selectedScene) || GRID_SCENES[0];
     const lenObj = LENGTH_OPTIONS.find((l) => l.key === this.data.lengthKey) || LENGTH_OPTIONS[1];
     const sceneTitle = this.data.selectedScene === 'badge_upgrade'
       ? `${sceneObj.name} · ${this.data.badgeLevel}`
       : sceneObj.name;
+    const composedDetail = this.composeDetailText();
 
     this.setData({ generating: true });
 
@@ -180,7 +218,8 @@ Page({
         scene: this.data.selectedScene,
         badgeLevel: this.data.selectedScene === 'badge_upgrade' ? this.data.badgeLevel : '',
         targetName: this.data.targetName,
-        detail: this.data.detail,
+        topic: this.data.selectedScene === 'polish' ? this.data.topic : '',
+        detail: composedDetail,
         lengthLabel: lenObj.label,
         toneLabel: this.data.toneLabel,
         writingSamples: this.data.writingSamples,
@@ -199,7 +238,7 @@ Page({
           setTimeout(() => {
             this.setData({ scrollToId: 'result-anchor' });
           }, 120);
-          this.saveHistoryRecord(sceneTitle, content);
+          this.saveHistoryRecord(sceneTitle, content, composedDetail);
         } else {
           this.setData({ generating: false });
           wx.showToast({ title: (res.result && res.result.error) || '生成失败，请重试', icon: 'none' });
@@ -297,14 +336,15 @@ Page({
   },
 
   // ===== 历史文案 =====
-  saveHistoryRecord: function (sceneName, content) {
+  saveHistoryRecord: function (sceneName, content, detailText) {
     const db = wx.cloud.database();
     db.collection('copywriterHistory').add({
       data: {
         scene: this.data.selectedScene,
         sceneName,
         targetName: (this.data.targetName || '').trim(),
-        detail: (this.data.detail || '').trim(),
+        topic: (this.data.topic || '').trim(),
+        detail: detailText || '',
         content,
         createdAt: Date.now()
       },

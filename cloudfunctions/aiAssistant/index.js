@@ -90,12 +90,12 @@ function loadConfig() {
   return {
     apiKey: process.env.DEEPSEEK_API_KEY || local.apiKey || '',
     baseUrl: (process.env.DEEPSEEK_BASE_URL || local.baseUrl || 'https://api.deepseek.com').replace(/\/$/, ''),
-    chatModel: process.env.DEEPSEEK_CHAT_MODEL || local.chatModel || 'deepseek-chat',
-    visionModel: process.env.DEEPSEEK_VISION_MODEL || local.visionModel || 'deepseek-chat'
+    chatModel: process.env.DEEPSEEK_CHAT_MODEL || local.chatModel || 'deepseek-flash',
+    visionModel: process.env.DEEPSEEK_VISION_MODEL || local.visionModel || 'deepseek-flash'
   };
 }
 
-async function callDeepSeek({ messages, model, temperature = 0.7, frequencyPenalty = 0, presencePenalty = 0, maxTokens = 1600 }) {
+async function callDeepSeek({ messages, model, reasoningEffort = 'high', maxTokens = 4096 }) {
   const cfg = loadConfig();
   if (!cfg.apiKey) {
     throw new Error('未配置 DEEPSEEK_API_KEY，请在云函数环境变量或 config.local.js 中填写');
@@ -105,18 +105,15 @@ async function callDeepSeek({ messages, model, temperature = 0.7, frequencyPenal
   const payload = {
     model: model || cfg.chatModel,
     messages,
-    temperature,
+    reasoning_effort: reasoningEffort,
     max_tokens: maxTokens
   };
-
-  if (frequencyPenalty) payload.frequency_penalty = frequencyPenalty;
-  if (presencePenalty) payload.presence_penalty = presencePenalty;
 
   const resp = await httpsPostJson(
     endpoint,
     payload,
     { Authorization: `Bearer ${cfg.apiKey}` },
-    55000
+    56000
   );
 
   const choice = resp.data && resp.data.choices && resp.data.choices[0];
@@ -208,8 +205,8 @@ ${deviceBlock}
     const reply = await callDeepSeek({
       messages: apiMessages,
       model: dataUrl ? cfg.visionModel : cfg.chatModel,
-      temperature: 0.45,
-      maxTokens: 1200
+      reasoningEffort: 'high',
+      maxTokens: 4096
     });
     return { success: true, reply };
   } catch (err) {
@@ -262,18 +259,11 @@ const COPY_SCENES = {
 - 感谢：谢谢今天在直播间陪自己一起过生日、送祝福/送礼物的家人们，让原本普通的一天变得闪闪发光。
 - 新岁许愿：写给自己和大家的新一岁小期许，真诚接地气，像朋友围坐吹蜡烛后的心里话。`
   },
-  holiday: {
-    name: '节日祝福',
-    defaultLength: '适中走心（约200-300字）',
-    structure: `【场景结构：节日长文祝福】
-- 避开群发拜年/节日模板腔！从当下节日的真实烟火气切入（比如一家人吃饭、降温添衣、忙里偷闲歇一歇）。
-- 重点把祝福落在对方的真实生活冷暖上，顺带表达感谢一直以来的陪伴，温暖有分寸。`
-  },
   polish: {
     name: '自由润色 / 扩写',
-    defaultLength: '按原意自然舒展（约200-350字）',
+    defaultLength: '按原意自然舒展（约200-300字）',
     structure: `【场景结构：自由润色 / 扩写】
-- 严格忠于她输入的原话和想表达的核心情绪！
+- 严格忠于她输入的【主题】与【原话想法】，抓住她真正想传达的情绪与意图！
 - 只做三件事：理顺语序、让转折更自然、把真诚的情绪稍微展开一点。
 - 绝对禁止把她原本朴实可爱的话改写成“满分作文”或华丽公文！`
   }
@@ -286,6 +276,7 @@ async function handleCopywriter(event) {
 
   const badgeLevel = event.badgeLevel || '';
   const targetName = (event.targetName || '').trim();
+  const topic = (event.topic || '').trim();
   const detail = (event.detail || '').trim();
   const lengthLabel = event.lengthLabel || sceneMeta.defaultLength;
   const toneLabel = event.toneLabel || '真诚大白话';
@@ -320,11 +311,16 @@ ${sampleBlock}
   } else {
     const infoLines = [
       `场景：${sceneMeta.name}${sceneKey === 'badge_upgrade' && badgeLevel ? `（${badgeLevel}灯牌）` : ''}`,
-      `称呼/对象：${targetName || '（未填，请根据场景使用自然温暖的通用称呼，或用「亲爱的」/「家人们」）'}`,
+      `称呼/对象：${targetName || '（未填，请根据场景使用自然温暖的通用称呼，或用「亲爱的」/「家人们」）'}`
+    ];
+    if (sceneKey === 'polish' && topic) {
+      infoLines.push(`写作主题/意图：${topic}`);
+    }
+    infoLines.push(
       `细节与想说的话：${detail || '（未填具体细节，请绝对不要瞎编具体事件或歌名，围绕日常听歌陪伴真诚展开）'}`,
       `目标篇幅：${lengthLabel}`,
       `语气风格：${toneLabel}`
-    ];
+    );
     messages.push({
       role: 'user',
       content: `请帮我写一段文字：\n${infoLines.join('\n')}`
@@ -335,10 +331,8 @@ ${sampleBlock}
     const reply = await callDeepSeek({
       messages,
       model: cfg.chatModel,
-      temperature: 0.84,
-      frequencyPenalty: 0.35,
-      presencePenalty: 0.25,
-      maxTokens: 1500
+      reasoningEffort: 'max',
+      maxTokens: 8192
     });
     return { success: true, content: reply };
   } catch (err) {
@@ -402,10 +396,8 @@ ${memoryBlock}
     const reply = await callDeepSeek({
       messages: apiMessages,
       model: cfg.chatModel,
-      temperature: 0.88,
-      frequencyPenalty: 0.3,
-      presencePenalty: 0.3,
-      maxTokens: 500
+      reasoningEffort: 'high',
+      maxTokens: 4096
     });
     return { success: true, reply };
   } catch (err) {
@@ -448,8 +440,8 @@ ${transcript}
     const raw = await callDeepSeek({
       messages: [{ role: 'user', content: prompt }],
       model: cfg.chatModel,
-      temperature: 0.3,
-      maxTokens: 300
+      reasoningEffort: 'high',
+      maxTokens: 2048
     });
 
     const cleaned = raw.replace(/```json|```/g, '').trim();

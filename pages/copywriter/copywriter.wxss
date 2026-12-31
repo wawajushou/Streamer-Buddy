@@ -70,12 +70,24 @@
   padding-left: 6rpx;
 }
 
-/* 6 场景网格 */
+/* 5 场景布局：前 4 项双列 + 第 3 排「自由润色扩写」居中加宽展示 */
 .scene-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.scene-center-row {
+  display: flex;
+  justify-content: center;
   margin-bottom: 24rpx;
+}
+
+.scene-card-center {
+  width: 72%;
+  text-align: center;
+  padding: 24rpx 28rpx;
 }
 
 .scene-card {
@@ -190,13 +202,119 @@
 
 .field-textarea {
   width: 100%;
-  min-height: 136rpx;
+  min-height: 152rpx;
   background-color: var(--bg-warm-tint);
   border-radius: 22rpx;
   padding: 22rpx 24rpx;
   font-size: 26rpx;
   color: var(--text-ink);
   line-height: 1.55;
+}
+
+/* 分点式细节回忆列表 */
+.bullet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  margin-bottom: 16rpx;
+}
+
+.bullet-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  background-color: var(--bg-warm-tint);
+  border-radius: 20rpx;
+  padding: 10rpx 16rpx 10rpx 20rpx;
+}
+
+.bullet-idx {
+  font-family: var(--font-num);
+  font-size: 21rpx;
+  font-weight: 700;
+  color: var(--accent-apricot);
+  flex-shrink: 0;
+}
+
+.bullet-input {
+  flex: 1;
+  height: 62rpx;
+  font-size: 26rpx;
+  color: var(--text-ink);
+}
+
+.bullet-del {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background-color: rgba(44, 38, 35, 0.06);
+  color: var(--text-muted);
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.add-point-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 100rpx;
+  border: 1rpx dashed rgba(222, 145, 103, 0.55);
+  background-color: rgba(253, 242, 235, 0.6);
+  color: #C27045;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.add-point-plus {
+  font-size: 28rpx;
+  line-height: 1;
+  font-weight: 700;
+}
+
+/* 篇幅两行字数范围卡片 */
+.length-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14rpx;
+}
+
+.length-pill {
+  padding: 18rpx 12rpx;
+  border-radius: 22rpx;
+  background-color: var(--bg-warm-tint);
+  text-align: center;
+  border: 2rpx solid transparent;
+}
+
+.length-pill.active {
+  background-color: var(--text-ink);
+}
+
+.length-name {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--text-ink);
+  margin-bottom: 4rpx;
+}
+
+.length-range {
+  display: block;
+  font-family: var(--font-num);
+  font-size: 20rpx;
+  color: var(--text-muted);
+}
+
+.length-pill.active .length-name {
+  color: #FAF7F2;
+}
+
+.length-pill.active .length-range {
+  color: rgba(250, 247, 242, 0.68);
 }
 
 .option-row {

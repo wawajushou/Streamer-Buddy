@@ -5,7 +5,7 @@
       <view class="nav-back-btn tappable" hover-class="press-soft" bindtap="goBack">
         <view class="nav-back-icon"></view>
       </view>
-      <text class="nav-center-title">宠粉文案馆</text>
+      <text class="nav-center-title">小珊写作</text>
     </view>
   </view>
   <view style="height: {{navMetrics.navTotalHeight}}px;"></view>
@@ -25,19 +25,32 @@
 
   <scroll-view class="copy-scroll" scroll-y scroll-into-view="{{scrollToId}}" scroll-with-animation>
     <view class="copy-container">
-      <!-- 1. 选择写作场景（6大专属场景） -->
+      <!-- 1. 选择写作场景（前4项两列 + 第3排「自由润色扩写」居中加宽展示） -->
       <text class="block-label">选择场景</text>
       <view class="scene-grid">
         <view
           class="scene-card tappable {{selectedScene === item.key ? 'active' : ''}}"
           hover-class="press-soft"
-          wx:for="{{scenes}}"
+          wx:for="{{gridScenes}}"
           wx:key="key"
           data-key="{{item.key}}"
           bindtap="selectScene"
         >
           <text class="scene-name">{{item.name}}</text>
           <text class="scene-sub">{{item.sub}}</text>
+        </view>
+      </view>
+
+      <!-- 第 3 排居中：「自由润色扩写」独立居中卡片 -->
+      <view class="scene-center-row">
+        <view
+          class="scene-card scene-card-center tappable {{selectedScene === 'polish' ? 'active' : ''}}"
+          hover-class="press-soft"
+          data-key="polish"
+          bindtap="selectScene"
+        >
+          <text class="scene-name">自由润色扩写</text>
+          <text class="scene-sub">把零散想法顺成真诚好文</text>
         </view>
       </view>
 
@@ -58,54 +71,115 @@
         </view>
       </view>
 
-      <!-- 2. 极简填写卡片（全部支持留空走默认） -->
+      <!-- 2. 极简填写卡片 -->
       <view class="form-card">
+        <!-- 统一对象字段：昵称/称呼 + 发给谁看的？ -->
         <view class="field-item" wx:if="{{selectedScene !== 'host_birthday' && selectedScene !== 'anniversary'}}">
           <view class="field-label-row">
-            <text class="field-label">{{selectedScene === 'after_live' ? '感谢对象 / 榜上昵称' : '称呼 / 昵称'}}</text>
+            <text class="field-label">昵称 / 称呼</text>
             <text class="field-opt">选填</text>
           </view>
           <input
             class="field-input"
-            placeholder="{{targetPlaceholder}}"
+            placeholder="发给谁看的？"
             placeholder-style="color: #BEB4AA;"
             value="{{targetName}}"
             bindinput="onTargetInput"
           />
         </view>
 
-        <view class="field-item">
+        <!-- 自由润色扩写专属：主题输入 -->
+        <view class="field-item" wx:if="{{selectedScene === 'polish'}}">
           <view class="field-label-row">
-            <text class="field-label">{{selectedScene === 'polish' ? '写下你的想法 / 原话' : '细节回忆或想说的话'}}</text>
-            <text class="field-opt">{{selectedScene === 'polish' ? '建议填写' : '选填 · 留空绝不瞎编'}}</text>
+            <text class="field-label">主题</text>
+            <text class="field-opt">选填</text>
           </view>
-          <textarea
-            class="field-textarea"
-            placeholder="{{detailPlaceholder}}"
+          <input
+            class="field-input"
+            placeholder="如：向大家解释临时休播 / 分享今天的小开心"
             placeholder-style="color: #BEB4AA;"
-            value="{{detail}}"
-            maxlength="400"
-            auto-height
-            bindinput="onDetailInput"
+            value="{{topic}}"
+            bindinput="onTopicInput"
           />
         </view>
 
+        <!-- 前 4 个场景：分点式「细节回忆或想说的话」+ 加号逐条添加 -->
+        <view class="field-item" wx:if="{{selectedScene !== 'polish'}}">
+          <view class="field-label-row">
+            <text class="field-label">细节回忆或想说的话</text>
+            <text class="field-opt">选填</text>
+          </view>
+
+          <view class="bullet-list">
+            <view class="bullet-row" wx:for="{{detailPoints}}" wx:key="index">
+              <text class="bullet-idx">0{{index + 1}}</text>
+              <input
+                class="bullet-input"
+                placeholder="{{index === 0 ? detailPlaceholder : '再记一件小事或想夸的话...'}}"
+                placeholder-style="color: #BEB4AA;"
+                value="{{item}}"
+                data-index="{{index}}"
+                bindinput="onPointInput"
+              />
+              <view
+                class="bullet-del tappable"
+                hover-class="press-soft"
+                wx:if="{{detailPoints.length > 1}}"
+                data-index="{{index}}"
+                bindtap="removeDetailPoint"
+              >
+                <text>×</text>
+              </view>
+            </view>
+          </view>
+
+          <view
+            class="add-point-btn tappable"
+            hover-class="press-soft"
+            wx:if="{{detailPoints.length < 6}}"
+            bindtap="addDetailPoint"
+          >
+            <text class="add-point-plus">+</text>
+            <text>再加一条细节</text>
+          </view>
+        </view>
+
+        <!-- 自由润色扩写：保留单一大文本框方便粘贴整段零散想法 -->
+        <view class="field-item" wx:if="{{selectedScene === 'polish'}}">
+          <view class="field-label-row">
+            <text class="field-label">写下你的想法 / 原话</text>
+            <text class="field-opt">选填</text>
+          </view>
+          <textarea
+            class="field-textarea"
+            placeholder="直接把你想说的几句大白话打在这里，我帮你理顺、丰满，保留你的真实口吻…"
+            placeholder-style="color: #BEB4AA;"
+            value="{{polishText}}"
+            maxlength="500"
+            auto-height
+            bindinput="onPolishTextInput"
+          />
+        </view>
+
+        <!-- 篇幅（明确标出字数范围） -->
         <view class="field-item">
           <text class="field-label">篇幅</text>
-          <view class="option-row">
+          <view class="length-grid">
             <view
-              class="option-pill tappable {{lengthKey === item.key ? 'active' : ''}}"
+              class="length-pill tappable {{lengthKey === item.key ? 'active' : ''}}"
               hover-class="press-soft"
               wx:for="{{lengthOptions}}"
               wx:key="key"
               data-key="{{item.key}}"
               bindtap="selectLength"
             >
-              <text>{{item.short}}</text>
+              <text class="length-name">{{item.short}}</text>
+              <text class="length-range">{{item.range}}</text>
             </view>
           </view>
         </view>
 
+        <!-- 语气风格 -->
         <view class="field-item last">
           <text class="field-label">语气风格</text>
           <view class="option-row">
@@ -151,7 +225,7 @@
           </view>
         </view>
 
-        <!-- 单一修改意见输入框（按需求移除固定微调胶囊） -->
+        <!-- 单一修改意见输入框 -->
         <view class="revise-bar">
           <input
             class="revise-input"
@@ -172,7 +246,7 @@
     </view>
   </scroll-view>
 
-  <!-- ===== 我的写作样本弹窗（去AI味核心锚点） ===== -->
+  <!-- ===== 我的写作样本弹窗 ===== -->
   <view class="sheet-mask" wx:if="{{showSampleSheet}}" bindtap="closeSampleSheet">
     <view class="sheet-panel" catchtap="noop">
       <view class="sheet-handle"></view>

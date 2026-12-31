@@ -1,14 +1,21 @@
 <view class="hole-page">
-  <!-- 柔和暮色光晕背景 -->
+  <!-- 柔和暮色光晕 + 四周拉窗帘包裹感微暗渐晕 -->
   <view class="hole-ambient-glow glow-{{currentPersona.key}}"></view>
+  <view class="hole-vignette"></view>
 
-  <!-- 静谧暗调自定义导航 -->
+  <!-- 静谧暗调自定义导航（含私密小锁印记） -->
   <view class="hole-nav" style="padding-top: {{navMetrics.statusBarHeight}}px;">
     <view class="hole-nav-bar" style="height: {{navMetrics.navContentHeight}}px; padding-right: {{navMetrics.menuRightGap}}px;">
       <view class="hole-back-btn tappable" hover-class="press-soft" bindtap="goBack">
         <view class="hole-back-icon"></view>
       </view>
-      <text class="hole-nav-title">专属树洞</text>
+      <view class="hole-nav-title-box">
+        <text class="hole-nav-title">专属树洞</text>
+        <view class="hole-privacy-tag">
+          <view class="icon-hole-lock"></view>
+          <text>仅你可见</text>
+        </view>
+      </view>
     </view>
   </view>
   <view style="height: {{navMetrics.navTotalHeight}}px;"></view>
@@ -61,8 +68,12 @@
       </view>
       <text class="hero-persona-title">{{currentPersona.name}}</text>
       <text class="hero-greeting">{{currentPersona.greeting}}</text>
+      <view class="hero-privacy-card">
+        <view class="icon-hole-lock-sm"></view>
+        <text class="hero-privacy-text">这里没有观众，也不用营业，说过的事只有风和我知道</text>
+      </view>
       <view class="hero-memory-hint" wx:if="{{memories.length > 0}}">
-        <text>树洞还安静记着你的 {{memories.length}} 条心事小本本</text>
+        <text>树洞安静记着你的 {{memories.length}} 条心事小本本 · 随时可删</text>
       </view>
     </view>
 
@@ -92,8 +103,8 @@
     <view class="hole-input-wrap">
       <input
         class="hole-input"
-        placeholder="说点什么吧，这里只有我们..."
-        placeholder-style="color: rgba(242, 236, 228, 0.36);"
+        placeholder="关上门啦，放心说点心里话..."
+        placeholder-style="color: rgba(242, 236, 228, 0.38);"
         value="{{inputText}}"
         confirm-type="send"
         bindinput="onInputChange"

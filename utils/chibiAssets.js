@@ -14,7 +14,6 @@ const LOCAL_ASSETS = {
 
   // 白天大风（顶风小跑）
   weather_wind_run_light: '/assets/chibi/weather_wind_run_light.png',
-  weather_wind_run_warm: '/assets/chibi/weather_wind_run_warm.png',
 
   // 白天小雨（顶着书包小跑躲雨）
   weather_light_rain_hot: '/assets/chibi/weather_light_rain_hot.png',
@@ -37,7 +36,11 @@ const LOCAL_ASSETS = {
   // 专属树洞 3 种人设形象
   treehole_gentle: '/assets/chibi/treehole_gentle.png',
   treehole_vent: '/assets/chibi/treehole_vent.png',
-  treehole_calm: '/assets/chibi/treehole_calm.png'
+  treehole_calm: '/assets/chibi/treehole_calm.png',
+
+  // 助手页一级入口专属形象
+  assistant_tech: '/assets/chibi/assistant_tech.png',
+  assistant_copy: '/assets/chibi/assistant_copy.png'
 };
 
 function getAssetUrl(key) {

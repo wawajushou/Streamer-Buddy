@@ -1,6 +1,8 @@
-const { resolveWeatherScene } = require('../../utils/chibiAssets');
+const { resolveWeatherScene, TREEHOLE_PERSONAS } = require('../../utils/chibiAssets');
 
 const STORAGE_CITY_KEY = 'sb_selected_city_v2';
+const PERSONA_STORAGE_KEY = 'sb_treehole_persona_v2';
+
 const DEFAULT_CITY = {
   id: '101290116',
   displayName: '昆明 · 西山区'
@@ -17,8 +19,26 @@ const PRESET_CITIES = [
   { id: '101050101', displayName: '哈尔滨' }
 ];
 
+function computeUvHint(uvText) {
+  const s = String(uvText || '');
+  if (s.includes('很强') || s.includes('极强') || s.includes('强')) return '记得防晒';
+  if (s.includes('中等')) return '适度防护';
+  return '安心出门';
+}
+
+function computeHumidityHint(h) {
+  const num = parseInt(h, 10) || 50;
+  if (num < 35) return '偏干多喝水';
+  if (num <= 68) return '体感舒适';
+  return '略微湿润';
+}
+
+const initScene = resolveWeatherScene({ temp: 18, desc: '晴', windScaleNum: 2, precip: 0 });
+
 Page({
   data: {
+    activeTab: 'weather', // weather | assistant | journey
+
     navMetrics: {
       statusBarHeight: 20,
       navContentHeight: 44,
@@ -27,6 +47,7 @@ Page({
     },
     greeting: '你好呀',
     dateLabel: '',
+    enDateLabel: '',
     weekday: '',
 
     weatherLoading: true,
@@ -45,13 +66,19 @@ Page({
       uvDisplay: '中等',
       updateTime: ''
     },
-    scene: resolveWeatherScene({ temp: 18, desc: '晴', windScaleNum: 2, precip: 0 }),
+    uvHint: '适度防护',
+    humidityHint: '体感舒适',
+    scene: initScene,
 
-    // 动漫小人吐槽气泡状态
+    // 吐槽气泡状态（4秒自动柔和隐藏，戳小人重新浮现）
     showBubble: false,
     bubbleText: '',
     bubbleIndex: 0,
+    bubblePop: false,
     chibiBounce: false,
+
+    // 助手页同步展示当前树洞人设小人
+    treeholePersona: TREEHOLE_PERSONAS[0],
 
     // 城市切换弹窗
     showCitySheet: false,
@@ -62,8 +89,8 @@ Page({
     presetCities: PRESET_CITIES
   },
 
-  bubbleTimer: null,
   searchTimer: null,
+  bubbleTimer: null,
 
   onLoad: function () {
     const app = getApp();
@@ -71,6 +98,7 @@ Page({
       this.setData({ navMetrics: app.globalData.navMetrics });
     }
     this.updateGreeting();
+    this.syncTreeholePersona();
     const savedCity = this.getSavedCity();
     this.setData({
       'weather.locationId': savedCity.id,
@@ -81,27 +109,72 @@ Page({
 
   onShow: function () {
     this.updateGreeting();
-    // 每次回到首页根据当前时间重新评估白天/晚8点夜间小人状态
-    const scene = resolveWeatherScene(this.data.weather);
-    this.setData({ scene });
+    this.syncTreeholePersona();
+    // 仅在跨越白天/晚8点边界时重算天气场景，避免切回页面无意义覆盖当前小人状态
+    const hour = new Date().getHours();
+    const shouldBeNight = hour >= 20 || hour < 6;
+    if (this.data.scene && this.data.scene.isNight !== shouldBeNight) {
+      const scene = resolveWeatherScene(this.data.weather);
+      this.setData({ scene });
+    }
+    this.syncStatusBarColor();
   },
 
   onUnload: function () {
-    if (this.bubbleTimer) clearTimeout(this.bubbleTimer);
     if (this.searchTimer) clearTimeout(this.searchTimer);
+    if (this.bubbleTimer) clearTimeout(this.bubbleTimer);
   },
 
   onPullDownRefresh: function () {
     this.updateGreeting();
-    this.fetchWeather(this.data.weather.locationId, this.data.weather.locationName, () => {
+    if (this.data.activeTab === 'weather') {
+      this.fetchWeather(this.data.weather.locationId, this.data.weather.locationName, () => {
+        wx.stopPullDownRefresh();
+      });
+    } else {
       wx.stopPullDownRefresh();
+    }
+  },
+
+  // 切换底部悬浮胶囊 Tab
+  switchTab: function (e) {
+    const tab = e.currentTarget.dataset.tab;
+    if (!tab || tab === this.data.activeTab) return;
+    this.setData({ activeTab: tab }, () => {
+      this.syncStatusBarColor();
     });
+  },
+
+  // 夜间天气页自动切换白色状态栏字体，其余页面黑色状态栏字体
+  syncStatusBarColor: function () {
+    const isDarkScreen = this.data.activeTab === 'weather' && this.data.scene && this.data.scene.isNight;
+    wx.setNavigationBarColor({
+      frontColor: isDarkScreen ? '#ffffff' : '#000000',
+      backgroundColor: isDarkScreen ? '#242234' : '#FAF7F2',
+      animation: { duration: 220, timingFunc: 'easeIn' },
+      fail: () => {}
+    });
+  },
+
+  syncTreeholePersona: function () {
+    try {
+      const savedKey = wx.getStorageSync(PERSONA_STORAGE_KEY);
+      if (savedKey) {
+        const found = TREEHOLE_PERSONAS.find((p) => p.key === savedKey);
+        if (found) {
+          this.setData({ treeholePersona: found });
+        }
+      }
+    } catch (e) {}
   },
 
   getSavedCity: function () {
     try {
       const saved = wx.getStorageSync(STORAGE_CITY_KEY);
       if (saved && saved.id && saved.displayName) {
+        if (saved.id === DEFAULT_CITY.id && saved.displayName === '海埂大坝') {
+          return DEFAULT_CITY;
+        }
         return saved;
       }
     } catch (e) {}
@@ -127,12 +200,13 @@ Page({
     else greeting = '晚上好，放松一下吧';
 
     const weeks = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-    const month = now.getMonth() + 1;
-    const day = now.getDate();
-
+    const enMonths = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const mIdx = now.getMonth();
+    const dNum = String(now.getDate()).padStart(2, '0');
     this.setData({
       greeting,
-      dateLabel: `${month}月${day}日`,
+      dateLabel: `${mIdx + 1}月${now.getDate()}日`,
+      enDateLabel: `${enMonths[mIdx]} ${dNum}`,
       weekday: weeks[now.getDay()]
     });
   },
@@ -166,10 +240,17 @@ Page({
             updateTime: raw.updateTime || ''
           };
           const scene = resolveWeatherScene(data);
+          console.log('[weather scene]', data.locationName, `${data.temp}°(体感${data.feelsLike}°)`, data.desc, `风${data.windScaleNum}级`, '->', scene.spriteKey);
           this.setData({
             weather: data,
+            uvHint: computeUvHint(cleanUv),
+            humidityHint: computeHumidityHint(data.humidity),
             scene,
+            bubbleIndex: 0,
             weatherLoading: false
+          }, () => {
+            this.syncStatusBarColor();
+            this.flashBubble((scene.bubbles && scene.bubbles[0]) || '', 4200);
           });
           this.saveCity({ id: data.locationId, displayName: data.locationName });
         } else {
@@ -194,28 +275,38 @@ Page({
     this.fetchWeather(this.data.weather.locationId, this.data.weather.locationName);
   },
 
-  // 点击动漫小人：弹出天气吐槽/暖心气泡 + 轻弹跳动效
-  onTapChibi: function () {
-    const bubbles = (this.data.scene && this.data.scene.bubbles) || ['今天也要开心呀～'];
-    const nextIdx = this.data.bubbleIndex % bubbles.length;
-    const text = bubbles[nextIdx];
-
+  // 弹出吐槽气泡并在指定毫秒后自动柔和淡出
+  flashBubble: function (text, durationMs = 4200) {
+    if (!text) return;
     if (this.bubbleTimer) clearTimeout(this.bubbleTimer);
-
     this.setData({
       bubbleText: text,
       showBubble: true,
-      bubbleIndex: nextIdx + 1,
+      bubblePop: true
+    });
+    setTimeout(() => {
+      this.setData({ bubblePop: false });
+    }, 280);
+    this.bubbleTimer = setTimeout(() => {
+      this.setData({ showBubble: false });
+    }, durationMs);
+  },
+
+  // 点击动漫小人：切换吐槽气泡（4秒自动消失）+ 轻弹跳
+  onTapChibi: function () {
+    const bubbles = (this.data.scene && this.data.scene.bubbles) || ['今天也要开心呀～'];
+    const nextIdx = (this.data.bubbleIndex + 1) % bubbles.length;
+    const text = bubbles[nextIdx];
+
+    this.setData({
+      bubbleIndex: nextIdx,
       chibiBounce: true
     });
+    this.flashBubble(text, 4200);
 
     setTimeout(() => {
       this.setData({ chibiBounce: false });
     }, 360);
-
-    this.bubbleTimer = setTimeout(() => {
-      this.setData({ showBubble: false });
-    }, 4500);
   },
 
   // ===== 城市切换弹窗 =====
@@ -298,13 +389,27 @@ Page({
     });
   },
 
-  // ===== 跳转四大核心页面 =====
+  // ===== 跳转四大二级页 + 快捷直达 =====
   goTechSupport: function () {
     wx.navigateTo({ url: '/pages/techSupport/techSupport' });
   },
 
+  goTechPhoto: function () {
+    wx.navigateTo({ url: '/pages/techSupport/techSupport?action=photo' });
+  },
+
+  goTechFault: function (e) {
+    const idx = e.currentTarget.dataset.fault;
+    wx.navigateTo({ url: `/pages/techSupport/techSupport?fault=${idx}` });
+  },
+
   goCopywriter: function () {
     wx.navigateTo({ url: '/pages/copywriter/copywriter' });
+  },
+
+  goCopyScene: function (e) {
+    const scene = e.currentTarget.dataset.scene;
+    wx.navigateTo({ url: `/pages/copywriter/copywriter?scene=${scene}` });
   },
 
   goTreehole: function () {

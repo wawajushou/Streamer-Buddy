@@ -46,13 +46,24 @@ Page({
     sessions: []
   },
 
-  onLoad: function () {
+  onLoad: function (options) {
     const app = getApp();
     if (app && app.globalData && app.globalData.navMetrics) {
       this.setData({ navMetrics: app.globalData.navMetrics });
     }
     this.loadDeviceProfile();
     this.fetchSessions();
+
+    if (options && options.action === 'photo') {
+      setTimeout(() => this.choosePhoto(), 320);
+    } else if (options && options.fault !== undefined) {
+      const idx = parseInt(options.fault, 10);
+      if (!isNaN(idx) && QUICK_FAULTS[idx]) {
+        setTimeout(() => {
+          this.setData({ inputText: QUICK_FAULTS[idx].prompt }, () => this.sendMessage());
+        }, 280);
+      }
+    }
   },
 
   goBack: function () {

@@ -32,7 +32,20 @@
   "cloudfunctionRoot": "cloudfunctions/",
   "simulatorPluginLibVersion": {},
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {
+        "value": "scripts",
+        "type": "folder"
+      },
+      {
+        "value": "DEPLOYMENT_GUIDE.md",
+        "type": "file"
+      },
+      {
+        "value": "MINI_PROGRAM_DESIGN.md",
+        "type": "file"
+      }
+    ],
     "include": []
   },
   "editorSetting": {},

@@ -1,212 +1,364 @@
-<view class="home-page">
-  <!-- 顶部自定义问候栏 -->
-  <view class="home-nav" style="padding-top: {{navMetrics.statusBarHeight}}px;">
-    <view class="home-nav-inner" style="height: {{navMetrics.navContentHeight}}px; padding-right: {{navMetrics.menuRightGap}}px;">
-      <view class="nav-brand">
-        <text class="nav-date-line">{{dateLabel}} · {{weekday}}</text>
-        <text class="nav-greeting">{{greeting}}</text>
+<view class="shell-page {{activeTab === 'weather' ? 'shell-theme-' + scene.skyTheme : 'shell-cream'}}">
+  <!-- ================= TAB 1：全屏动态天气小剧场 ================= -->
+  <view class="tab-view weather-tab {{scene.isNight ? 'is-night' : ''}} {{activeTab !== 'weather' ? 'tab-hidden' : ''}}">
+    <!-- 顶部栏（避让状态栏与胶囊） -->
+    <view class="top-safe-header" style="padding-top: {{navMetrics.statusBarHeight}}px;">
+      <view class="header-row" style="height: {{navMetrics.navContentHeight}}px; padding-right: {{navMetrics.menuRightGap}}px;">
+        <view class="header-greeting-box">
+          <view class="header-kicker-row">
+            <text class="header-en-date">{{enDateLabel}}</text>
+            <view class="header-dot"></view>
+            <text class="header-date">{{weekday}}</text>
+          </view>
+          <text class="header-greeting serif-title">{{greeting}}</text>
+        </view>
       </view>
     </view>
-  </view>
-  <view style="height: {{navMetrics.navTotalHeight + 10}}px;"></view>
 
-  <view class="home-content">
-    <!-- ===== 1. 实时天气 + 专属动漫小人动态卡片 ===== -->
-    <view class="weather-stage-card theme-{{scene.skyTheme}} fade-up">
-      <!-- 动态天气背景特效层 -->
-      <view class="fx-layer">
-        <!-- 白天太阳光晕 -->
-        <view class="fx-sun" wx:if="{{!scene.isNight && scene.showSun}}">
-          <view class="fx-sun-core"></view>
-          <view class="fx-sun-ring"></view>
-        </view>
-        <!-- 白天软云 -->
-        <view class="fx-clouds" wx:if="{{!scene.isNight && scene.showCloud}}">
-          <view class="fx-cloud cloud-a"></view>
-          <view class="fx-cloud cloud-b"></view>
-        </view>
-        <!-- 白天风线 -->
-        <view class="fx-wind" wx:if="{{!scene.isNight && scene.showWind}}">
-          <view class="wind-line w1"></view>
-          <view class="wind-line w2"></view>
-          <view class="wind-line w3"></view>
-        </view>
-        <!-- 白天雨滴（支持轻/重雨与风速倾斜） -->
-        <view class="fx-rain {{scene.rainSlant ? 'slant' : ''}} {{scene.rainHeavy ? 'heavy' : ''}}" wx:if="{{!scene.isNight && scene.showRain}}">
-          <view class="rain-drop r1"></view>
-          <view class="rain-drop r2"></view>
-          <view class="rain-drop r3"></view>
-          <view class="rain-drop r4"></view>
-          <view class="rain-drop r5"></view>
-          <view class="rain-drop r6"></view>
-          <view class="rain-drop r7"></view>
-          <view class="rain-drop r8"></view>
-        </view>
-        <!-- 白天雪花 -->
-        <view class="fx-snow {{scene.showWind ? 'windy-snow' : ''}}" wx:if="{{!scene.isNight && scene.showSnow}}">
-          <view class="snow-flake s1"></view>
-          <view class="snow-flake s2"></view>
-          <view class="snow-flake s3"></view>
-          <view class="snow-flake s4"></view>
-          <view class="snow-flake s5"></view>
-          <view class="snow-flake s6"></view>
-        </view>
+    <!-- 地区选择 & 刷新条 -->
+    <view class="weather-ctrl-row fade-up">
+      <view class="loc-pill tappable" hover-class="press-soft" bindtap="openCitySheet">
+        <view class="icon-pin"></view>
+        <text class="loc-name">{{weather.locationName}}</text>
+        <view class="icon-chevron-down"></view>
+      </view>
+      <view class="refresh-pill tappable" hover-class="press-soft" bindtap="refreshWeather">
+        <view class="icon-refresh {{weatherLoading ? 'spinning' : ''}}"></view>
+        <text class="refresh-time" wx:if="{{weather.updateTime}}">{{weather.updateTime}}</text>
+      </view>
+    </view>
 
-        <!-- 夜间（20:00 后）卧室动态小窗户：月亮 / 被遮住的月亮+雨滴 / 飘雪花 -->
-        <view class="night-window-wrap" wx:if="{{scene.isNight}}">
-          <view class="night-window">
-            <view class="win-sky">
-              <!-- 月亮（晴天完整弯月，雨天/多云被柔云遮挡） -->
-              <view class="win-moon {{scene.nightWindow === 'rain' ? 'moon-dim' : ''}}" wx:if="{{scene.nightWindow !== 'snow'}}"></view>
-              <view class="win-star st1" wx:if="{{scene.nightWindow === 'moon'}}"></view>
-              <view class="win-star st2" wx:if="{{scene.nightWindow === 'moon'}}"></view>
-              <view class="win-star st3" wx:if="{{scene.nightWindow === 'moon'}}"></view>
-              <!-- 遮月云朵 -->
-              <view class="win-cloud" wx:if="{{scene.nightWindow === 'rain' || scene.nightWindow === 'cloudy_moon'}}"></view>
-              <!-- 窗外雨滴 -->
-              <view class="win-rain" wx:if="{{scene.nightWindow === 'rain'}}">
-                <view class="win-drop d1"></view>
-                <view class="win-drop d2"></view>
-                <view class="win-drop d3"></view>
-                <view class="win-drop d4"></view>
+    <!-- 中央奶油杂志拱形天空画窗舞台（填补上方留白，背景立体有景深） -->
+    <view class="theater-stage-wrap fade-up">
+      <view class="theater-arch-stage" bindtap="onTapChibi">
+        <!-- 景框内动态天空与远景图层 -->
+        <view class="stage-scenery">
+          <!-- 晴天：柔和暖阳与远景微飞鸟 -->
+          <view class="stage-sun" wx:if="{{!scene.isNight && scene.showSun}}">
+            <view class="stage-sun-glow"></view>
+            <view class="stage-sun-core"></view>
+            <view class="stage-sun-ring"></view>
+          </view>
+          <view class="stage-birds" wx:if="{{!scene.isNight && scene.showSun && !scene.showWind}}">
+            <view class="bird b1"></view>
+            <view class="bird b2"></view>
+          </view>
+
+          <!-- 多云 / 阴 / 雨 / 雪：清晰分层的立体软云 -->
+          <view class="stage-clouds" wx:if="{{!scene.isNight && scene.showCloud}}">
+            <view class="stage-cloud sc1"></view>
+            <view class="stage-cloud sc2"></view>
+            <view class="stage-cloud sc3"></view>
+          </view>
+
+          <!-- 大风：流动风丝 + 随风轻飘的小落叶 -->
+          <view class="stage-wind" wx:if="{{!scene.isNight && scene.showWind}}">
+            <view class="s-wind-line sw1"></view>
+            <view class="s-wind-line sw2"></view>
+            <view class="s-wind-line sw3"></view>
+            <view class="s-leaf lf1"></view>
+            <view class="s-leaf lf2"></view>
+          </view>
+
+          <!-- 下雨：雨丝（微风垂直 / 大风倾斜） -->
+          <view class="stage-rain {{scene.rainSlant ? 'slant' : ''}} {{scene.rainHeavy ? 'heavy' : ''}}" wx:if="{{!scene.isNight && scene.showRain}}">
+            <view class="s-drop sd1"></view>
+            <view class="s-drop sd2"></view>
+            <view class="s-drop sd3"></view>
+            <view class="s-drop sd4"></view>
+            <view class="s-drop sd5"></view>
+            <view class="s-drop sd6"></view>
+            <view class="s-drop sd7"></view>
+            <view class="s-drop sd8"></view>
+          </view>
+
+          <!-- 下雪：飘落雪花 -->
+          <view class="stage-snow {{scene.showWind ? 'windy' : ''}}" wx:if="{{!scene.isNight && scene.showSnow}}">
+            <view class="s-flake sf1"></view>
+            <view class="s-flake sf2"></view>
+            <view class="s-flake sf3"></view>
+            <view class="s-flake sf4"></view>
+            <view class="s-flake sf5"></view>
+            <view class="s-flake sf6"></view>
+            <view class="s-flake sf7"></view>
+          </view>
+
+          <!-- 白天柔和远景双层柔坡（极淡杂志插画地平线） -->
+          <view class="stage-hill hill-back" wx:if="{{!scene.isNight}}"></view>
+          <view class="stage-hill hill-front" wx:if="{{!scene.isNight}}"></view>
+
+          <!-- 夜间（20:00 后）温馨卧室大窗户 + 柔和暖星光 -->
+          <view class="theater-night-window" wx:if="{{scene.isNight}}">
+            <view class="night-window-lg">
+              <view class="win-sky">
+                <view class="win-moon {{scene.nightWindow === 'rain' ? 'moon-dim' : ''}}" wx:if="{{scene.nightWindow !== 'snow'}}"></view>
+                <view class="win-star st1" wx:if="{{scene.nightWindow === 'moon'}}"></view>
+                <view class="win-star st2" wx:if="{{scene.nightWindow === 'moon'}}"></view>
+                <view class="win-star st3" wx:if="{{scene.nightWindow === 'moon'}}"></view>
+                <view class="win-star st4" wx:if="{{scene.nightWindow === 'moon'}}"></view>
+                <view class="win-cloud" wx:if="{{scene.nightWindow === 'rain' || scene.nightWindow === 'cloudy_moon'}}"></view>
+                <view class="win-rain" wx:if="{{scene.nightWindow === 'rain'}}">
+                  <view class="win-drop d1"></view>
+                  <view class="win-drop d2"></view>
+                  <view class="win-drop d3"></view>
+                  <view class="win-drop d4"></view>
+                  <view class="win-drop d5"></view>
+                </view>
+                <view class="win-snow" wx:if="{{scene.nightWindow === 'snow'}}">
+                  <view class="win-flake f1"></view>
+                  <view class="win-flake f2"></view>
+                  <view class="win-flake f3"></view>
+                  <view class="win-flake f4"></view>
+                  <view class="win-flake f5"></view>
+                  <view class="win-flake f6"></view>
+                </view>
               </view>
-              <!-- 窗外雪花 -->
-              <view class="win-snow" wx:if="{{scene.nightWindow === 'snow'}}">
-                <view class="win-flake f1"></view>
-                <view class="win-flake f2"></view>
-                <view class="win-flake f3"></view>
-                <view class="win-flake f4"></view>
-                <view class="win-flake f5"></view>
-              </view>
-            </view>
-            <view class="win-bar-h"></view>
-            <view class="win-bar-v"></view>
-          </view>
-        </view>
-      </view>
-
-      <!-- 卡片顶部：地区选择 + 刷新 -->
-      <view class="weather-top-row">
-        <view class="loc-pill tappable" hover-class="press-soft" bindtap="openCitySheet">
-          <view class="icon-pin"></view>
-          <text class="loc-name">{{weather.locationName}}</text>
-          <view class="icon-chevron-down"></view>
-        </view>
-        <view class="refresh-pill tappable" hover-class="press-soft" bindtap="refreshWeather">
-          <view class="icon-refresh {{weatherLoading ? 'spinning' : ''}}"></view>
-          <text class="refresh-time" wx:if="{{weather.updateTime}}">{{weather.updateTime}}</text>
-        </view>
-      </view>
-
-      <!-- 卡片主体：左实时数据 + 右动漫小人舞台 -->
-      <view class="weather-body">
-        <view class="weather-info-col">
-          <view class="temp-row">
-            <text class="temp-value">{{weather.temp}}</text>
-            <text class="temp-unit">°</text>
-          </view>
-          <text class="weather-desc-text">{{weather.desc}}</text>
-
-          <!-- 保留完整 4 维核心实时指标：天气/温度 + 风速 + 紫外线 -->
-          <view class="weather-metrics">
-            <view class="metric-chip">
-              <view class="metric-icon icon-wind"></view>
-              <text class="metric-val">{{weather.windDir}} {{weather.windScale}}级 · {{weather.windSpeed}}km/h</text>
-            </view>
-            <view class="metric-chip">
-              <view class="metric-icon icon-uv"></view>
-              <text class="metric-val">紫外线 {{weather.uvDisplay}}</text>
+              <view class="win-bar-h"></view>
+              <view class="win-bar-v"></view>
             </view>
           </view>
         </view>
 
-        <!-- 专属动漫小人互动舞台 -->
-        <view class="chibi-stage" bindtap="onTapChibi">
-          <!-- 点击小人弹出的吐槽/暖心气泡 -->
-          <view class="chibi-bubble {{showBubble ? 'bubble-visible' : ''}}" wx:if="{{bubbleText}}">
-            <text class="bubble-text">{{bubbleText}}</text>
-            <view class="bubble-tail"></view>
-          </view>
-          <view class="chibi-actor {{scene.motionClass}} {{chibiBounce ? 'chibi-hop' : ''}}">
-            <image
-              class="chibi-img"
-              src="{{scene.spriteUrl}}"
-              mode="aspectFit"
-            />
-          </view>
-          <text class="chibi-hint" wx:if="{{!showBubble}}">戳戳我</text>
+        <!-- 自动淡出的吐槽气泡（显示 4 秒后自动平滑隐藏，戳小人重新弹出） -->
+        <view class="theater-bubble {{showBubble ? 'is-show' : ''}} {{bubblePop ? 'pop' : ''}}">
+          <view class="bubble-dot"></view>
+          <text class="theater-bubble-text">{{bubbleText}}</text>
+          <view class="theater-bubble-tail"></view>
         </view>
+
+        <!-- 放大版居中动漫小人 -->
+        <view class="theater-actor {{scene.motionClass}} {{chibiBounce ? 'chibi-hop' : ''}}">
+          <image class="theater-chibi-img" src="{{scene.spriteUrl}}" mode="aspectFit" />
+        </view>
+        <view class="theater-ground-shadow" wx:if="{{!scene.isNight}}"></view>
       </view>
     </view>
 
-    <!-- ===== 2. 专属 AI 小助手 Bento 矩阵 ===== -->
-    <view class="section-heading fade-up">
-      <text class="section-title">专属小助手</text>
-      <text class="section-sub">随时都在，不用客气</text>
-    </view>
-
-    <view class="bento-grid fade-up">
-      <!-- 大横卡：设备急救室 -->
-      <view class="bento-card bento-wide card-tech tappable" hover-class="press-scale" bindtap="goTechSupport">
-        <view class="bento-wide-left">
-          <view class="bento-badge badge-sage">
-            <view class="bento-icon icon-wrench"></view>
-          </view>
-          <view class="bento-texts">
-            <view class="bento-title-row">
-              <text class="bento-title">设备急救室</text>
-              <text class="bento-chip">支持拍图</text>
-            </view>
-            <text class="bento-desc">电脑、声卡、电源或户外网络出状况？拍张照一步步带你搞定</text>
-          </view>
+    <!-- 下半区：杂志感温度排版 + 莫兰迪语义 3 格实时指标 -->
+    <view class="weather-bottom-panel fade-up">
+      <view class="hero-temp-block">
+        <view class="hero-temp-left">
+          <text class="hero-temp-num">{{weather.temp}}</text>
+          <text class="hero-temp-deg">°</text>
         </view>
-        <view class="bento-arrow"></view>
-      </view>
-
-      <!-- 双列小卡：宠粉文案馆 & 专属树洞 -->
-      <view class="bento-pair">
-        <view class="bento-card bento-half card-copy tappable" hover-class="press-scale" bindtap="goCopywriter">
-          <view class="bento-top-row">
-            <view class="bento-badge badge-apricot">
-              <view class="bento-icon icon-feather"></view>
-            </view>
-            <view class="bento-arrow-sm"></view>
-          </view>
-          <text class="bento-title">宠粉文案馆</text>
-          <text class="bento-desc">灯牌升级信、谢榜与感言，真诚无 AI 味</text>
-        </view>
-
-        <view class="bento-card bento-half card-treehole tappable" hover-class="press-scale" bindtap="goTreehole">
-          <view class="bento-top-row">
-            <view class="bento-badge badge-moon">
-              <view class="bento-icon icon-moon-spark"></view>
-            </view>
-            <view class="bento-arrow-sm arrow-light"></view>
-          </view>
-          <text class="bento-title title-light">专属树洞</text>
-          <text class="bento-desc desc-light">温柔、吐槽或安抚，把心事放这里</text>
+        <view class="hero-temp-divider"></view>
+        <view class="hero-temp-right">
+          <text class="hero-weather-desc serif-title">{{weather.desc}}</text>
+          <text class="hero-feels-like">体感 {{weather.feelsLike}}° · 戳一戳听她说</text>
         </view>
       </view>
-    </view>
 
-    <!-- ===== 3. 底部巧思入口：「一路走来」时光纪念票根 ===== -->
-    <view class="journey-ticket tappable fade-up" hover-class="press-scale" bindtap="goJourney">
-      <view class="ticket-notch notch-left"></view>
-      <view class="ticket-notch notch-right"></view>
-      <view class="ticket-inner">
-        <view class="ticket-left">
-          <view class="ticket-dot"></view>
-          <text class="ticket-since">SINCE 2022.08.22</text>
+      <view class="metric-trio">
+        <view class="metric-box">
+          <view class="metric-box-head">
+            <view class="metric-icon-badge badge-sky">
+              <view class="metric-icon icon-wind icon-sky"></view>
+            </view>
+            <text class="metric-label">风向风速</text>
+          </view>
+          <text class="metric-main">{{weather.windDir}} {{weather.windScale}}级</text>
+          <text class="metric-sub">{{weather.windSpeed}} km/h</text>
         </view>
-        <view class="ticket-right">
-          <text class="ticket-action">翻开时光</text>
-          <view class="ticket-arrow"></view>
+
+        <view class="metric-box">
+          <view class="metric-box-head">
+            <view class="metric-icon-badge badge-apricot-sm">
+              <view class="metric-icon icon-uv icon-apricot"></view>
+            </view>
+            <text class="metric-label">紫外线</text>
+          </view>
+          <text class="metric-main">{{weather.uvDisplay}}</text>
+          <text class="metric-sub">{{uvHint}}</text>
+        </view>
+
+        <view class="metric-box">
+          <view class="metric-box-head">
+            <view class="metric-icon-badge badge-sage-sm">
+              <view class="metric-icon icon-drop icon-sage"></view>
+            </view>
+            <text class="metric-label">空气湿度</text>
+          </view>
+          <text class="metric-main">{{weather.humidity}}%</text>
+          <text class="metric-sub">{{humidityHint}}</text>
         </view>
       </view>
     </view>
   </view>
 
-  <!-- ===== 城市切换底部弹窗 ===== -->
+  <!-- ================= TAB 2：专属小助手工作室 ================= -->
+  <view class="tab-view assistant-tab {{activeTab !== 'assistant' ? 'tab-hidden' : ''}}">
+    <view class="top-safe-header" style="padding-top: {{navMetrics.statusBarHeight}}px;">
+      <view class="header-row" style="height: {{navMetrics.navContentHeight}}px; padding-right: {{navMetrics.menuRightGap}}px;">
+        <view class="header-greeting-box">
+          <text class="header-date">STUDIO · 随身小帮手</text>
+          <text class="header-greeting">专属小助手</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="assistant-body fade-up">
+      <!-- 卡片 1：小杨检修（鼠尾草绿清透卡 + 安全帽扳手小人） -->
+      <view class="studio-card card-tech tappable" hover-class="press-scale" bindtap="goTechSupport">
+        <view class="studio-hero-row">
+          <view class="studio-left-col">
+            <view class="studio-title-line">
+              <text class="studio-title">小杨检修</text>
+              <text class="studio-tag tag-sage">支持拍图</text>
+            </view>
+            <text class="studio-desc">电脑、声卡、户外电源与移动网络，拍张照一步步带你排查</text>
+          </view>
+          <view class="studio-chibi-box glow-sage">
+            <image class="studio-chibi-img" src="/assets/chibi/assistant_tech.png" mode="aspectFit" />
+          </view>
+        </view>
+
+        <view class="studio-shortcuts">
+          <view class="shortcut-chip chip-sage tappable" hover-class="press-soft" catchtap="goTechPhoto">
+            <view class="chip-cam-icon"></view>
+            <text>拍照排查</text>
+          </view>
+          <view class="shortcut-chip chip-sage tappable" hover-class="press-soft" data-fault="0" catchtap="goTechFault">
+            <text>突然没声音</text>
+          </view>
+          <view class="shortcut-chip chip-sage tappable" hover-class="press-soft" data-fault="5" catchtap="goTechFault">
+            <text>网络卡顿</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 卡片 2：小珊写作（暖杏奶油信笺卡 + 眼镜执笔小人） -->
+      <view class="studio-card card-copy tappable" hover-class="press-scale" bindtap="goCopywriter">
+        <view class="studio-hero-row">
+          <view class="studio-left-col">
+            <view class="studio-title-line">
+              <text class="studio-title">小珊写作</text>
+              <text class="studio-tag tag-apricot">零 AI 味</text>
+            </view>
+            <text class="studio-desc">5 大直播专属场景，写一封像你亲手敲出来的真诚长信</text>
+          </view>
+          <view class="studio-chibi-box glow-apricot">
+            <image class="studio-chibi-img" src="/assets/chibi/assistant_copy.png" mode="aspectFit" />
+          </view>
+        </view>
+
+        <view class="studio-shortcuts">
+          <view class="shortcut-chip chip-apricot tappable" hover-class="press-soft" data-scene="badge_upgrade" catchtap="goCopyScene">
+            <text>灯牌升级信</text>
+          </view>
+          <view class="shortcut-chip chip-apricot tappable" hover-class="press-soft" data-scene="after_live" catchtap="goCopyScene">
+            <text>下播谢榜</text>
+          </view>
+          <view class="shortcut-chip chip-apricot tappable" hover-class="press-soft" data-scene="host_birthday" catchtap="goCopyScene">
+            <text>直播间过生日</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 卡片 3：专属树洞（暖暮深色压轴卡 + 隐藏人设文字 + 私密小锁徽章） -->
+      <view class="studio-card card-treehole tappable" hover-class="press-scale" bindtap="goTreehole">
+        <view class="treehole-card-left">
+          <view class="studio-title-line">
+            <text class="studio-title title-light">专属树洞</text>
+          </view>
+          <text class="studio-desc desc-light">累了或受委屈了，就进来卸下防备说说话</text>
+          <view class="treehole-lock-pill">
+            <view class="icon-mini-lock"></view>
+            <text>私密空间 · 仅你可见</text>
+          </view>
+        </view>
+        <view class="treehole-card-right">
+          <view class="treehole-mini-glow"></view>
+          <image class="treehole-mini-chibi" src="{{treeholePersona.spriteUrl}}" mode="aspectFit" />
+        </view>
+      </view>
+
+      <text class="studio-footer-sign">— 专属你的私人小空间 —</text>
+    </view>
+  </view>
+
+  <!-- ================= TAB 3：方案 A · 奶油精装纪念画册封面 ================= -->
+  <view class="tab-view journey-tab {{activeTab !== 'journey' ? 'tab-hidden' : ''}}">
+    <view class="top-safe-header" style="padding-top: {{navMetrics.statusBarHeight}}px;">
+      <view class="header-row" style="height: {{navMetrics.navContentHeight}}px; padding-right: {{navMetrics.menuRightGap}}px;">
+        <view class="header-greeting-box">
+          <text class="header-date">MEMORY BOOK · 时光收藏</text>
+          <text class="header-greeting">声声岁岁</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="book-stage fade-up">
+      <!-- 立体奶油布纹精装纪念册 -->
+      <view class="hardcover-wrap tappable" hover-class="press-scale" bindtap="goJourney">
+        <!-- 底部微微垂下的暖杏丝带书签 -->
+        <view class="book-ribbon"></view>
+        <!-- 书页厚度叠层感 -->
+        <view class="book-pages-edge"></view>
+
+        <view class="hardcover-book">
+          <!-- 左侧装订书脊压痕 -->
+          <view class="book-spine"></view>
+          <view class="book-stitch"></view>
+
+          <view class="book-content">
+            <text class="book-kicker">LIVE ARCHIVE · 专属纪念册</text>
+
+            <!-- 放大版拍立得画窗：海埂大坝拿麦专属动漫图 -->
+            <view class="book-photo-frame">
+              <image class="book-cover-img" src="/assets/cover_mic.jpg" mode="aspectFill" />
+            </view>
+
+            <view class="book-divider"></view>
+            <text class="book-since">SINCE 2022.08.22</text>
+          </view>
+        </view>
+      </view>
+
+      <text class="book-quote">从拿起话筒的那天起，每一帧都值得被认真收藏</text>
+
+      <view class="book-open-btn tappable" hover-class="press-scale" bindtap="goJourney">
+        <text>翻开画卷</text>
+        <view class="book-open-arrow"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ================= 悬浮奶油毛玻璃胶囊底部导航 ================= -->
+  <view class="floating-dock-wrap">
+    <view class="floating-dock {{activeTab === 'weather' && scene.isNight ? 'dock-night' : ''}}">
+      <view
+        class="dock-item tappable {{activeTab === 'weather' ? 'active' : ''}}"
+        hover-class="press-soft"
+        data-tab="weather"
+        bindtap="switchTab"
+      >
+        <view class="dock-icon icon-dock-weather"></view>
+        <text class="dock-label">天气</text>
+      </view>
+
+      <view
+        class="dock-item tappable {{activeTab === 'assistant' ? 'active' : ''}}"
+        hover-class="press-soft"
+        data-tab="assistant"
+        bindtap="switchTab"
+      >
+        <view class="dock-icon icon-dock-assistant"></view>
+        <text class="dock-label">助手</text>
+      </view>
+
+      <view
+        class="dock-item tappable {{activeTab === 'journey' ? 'active' : ''}}"
+        hover-class="press-soft"
+        data-tab="journey"
+        bindtap="switchTab"
+      >
+        <view class="dock-icon icon-dock-journey"></view>
+        <text class="dock-label">历程</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ================= 城市切换底部弹窗 ================= -->
   <view class="sheet-mask" wx:if="{{showCitySheet}}" bindtap="closeCitySheet">
     <view class="sheet-panel city-sheet" catchtap="noop">
       <view class="sheet-handle"></view>
@@ -215,7 +367,6 @@
         <text class="sheet-close" bindtap="closeCitySheet">关闭</text>
       </view>
 
-      <!-- 搜索输入 -->
       <view class="city-search-box">
         <view class="icon-search"></view>
         <input
@@ -230,7 +381,6 @@
         <text class="city-search-clear" wx:if="{{cityKeyword}}" bindtap="clearCitySearch">清除</text>
       </view>
 
-      <!-- 快捷定位与默认 -->
       <view class="city-quick-row">
         <view class="city-quick-btn tappable" hover-class="press-soft" bindtap="locateCurrentCity">
           <view class="icon-locate"></view>
@@ -242,7 +392,6 @@
         </view>
       </view>
 
-      <!-- 搜索结果或常用城市 -->
       <scroll-view class="city-list" scroll-y>
         <view class="city-searching" wx:if="{{citySearching}}">
           <view class="soft-spinner"></view>
